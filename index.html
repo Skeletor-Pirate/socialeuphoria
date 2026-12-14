@@ -6,7 +6,7 @@
   <title>Social Euphoria | Events &amp; Nightlife in Dehradun</title>
   <meta name="description" content="Discover Social Euphoria, Dehradun's event and nightlife collective. Explore curated parties, music events and unforgettable social experiences.">
   <meta name="keywords" content="Dehradun Events, Events in Dehradun, Nightlife in Dehradun, Parties in Dehradun, Dehradun Party Events, Upcoming Events in Dehradun, Music Events in Dehradun, Rooftop Parties in Dehradun, Social Events in Dehradun">
-  <meta name="theme-color" content="#050507">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/images/social_euphoria_logo.png">
 
   <!-- Fonts -->
@@ -21,13 +21,9 @@
       theme: {
         extend: {
           colors: {
-            void: '#050507',
-            carbon: '#0D0D12',
-            crimson: '#FF1E3C',
-            bone: '#F5F5F7',
-            silver: '#9A9AA6',
-            gold: '#FFD166',
-            cyan: '#00F0FF'
+            void: '#000000',
+            surface: '#0a0a0a',
+            crimson: '#ff1a1a'
           },
           fontFamily: {
             display: ['Anton', 'sans-serif'],
@@ -39,859 +35,525 @@
     }
   </script>
 
-  <!-- Animation, Physics & WebGL Libraries -->
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <style>
-    :root {
-      --void: #050507;
-      --carbon: #0D0D12;
-      --crimson: #FF1E3C;
-      --bone: #F5F5F7;
-      --gold: #FFD166;
-      --cyan: #00F0FF;
-    }
-
-    html.lenis, html.lenis body { height: auto; }
-    .lenis.lenis-smooth { scroll-behavior: auto !important; }
-    .lenis.lenis-stopped { overflow: hidden; }
-
-    body {
-      background-color: var(--void);
-      color: var(--bone);
-      font-family: 'Space Grotesk', sans-serif;
-      overflow-x: hidden;
-    }
-
-    ::selection {
-      background: var(--crimson);
-      color: #ffffff;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--crimson);
-      outline-offset: 2px;
-    }
-
-    /* Subtle Film Grain */
-    .se-grain {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 900;
-      opacity: 0.05;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Custom Dual-Ring Kinetic Cursor (Desktop Fine Pointer) */
-    @media (hover: hover) and (pointer: fine) {
-      .se-cursor-dot, .se-cursor-ring {
-        position: fixed;
-        top: 0; left: 0;
-        pointer-events: none;
-        z-index: 1050;
-        border-radius: 9999px;
-        transform: translate3d(-100px, -100px, 0);
-      }
-      .se-cursor-dot {
-        width: 7px; height: 7px;
-        background: var(--crimson);
-        margin: -3.5px 0 0 -3.5px;
-        box-shadow: 0 0 12px var(--crimson);
-      }
-      .se-cursor-ring {
-        width: 40px; height: 40px;
-        border: 1.5px solid rgba(245, 245, 247, 0.45);
-        margin: -20px 0 0 -20px;
-        transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), height 0.22s cubic-bezier(0.16, 1, 0.3, 1), margin 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
-      }
-      .se-cursor-ring.is-active {
-        width: 56px; height: 56px;
-        margin: -28px 0 0 -28px;
-        border-color: var(--crimson);
-        background: rgba(255, 30, 60, 0.08);
-      }
-      .se-cursor-ring.is-vault {
-        width: 68px; height: 68px;
-        margin: -34px 0 0 -34px;
-        border-color: var(--gold);
-        background: rgba(255, 209, 102, 0.08);
-      }
-    }
-    @media (hover: none), (pointer: coarse) {
-      .se-cursor-dot, .se-cursor-ring { display: none !important; }
-    }
-
-    /* 3D Edition Poster Cards + Specular Glare */
-    .se-edition-card {
-      perspective: 1100px;
-      transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
-      will-change: transform, filter;
-    }
-    .se-edition-card:hover {
-      border-color: rgba(255, 30, 60, 0.75);
-      box-shadow: 0 24px 60px -15px rgba(255, 30, 60, 0.28);
-    }
-    .card-glare {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      background: radial-gradient(circle 240px at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.26), rgba(255, 30, 60, 0.14) 45%, transparent 72%);
-      mix-blend-mode: screen;
-      z-index: 15;
-    }
-    .se-edition-card:hover .card-glare { opacity: 1; }
-
-    /* Holographic Metallic Foil Sheen */
-    .holo-foil { position: relative; overflow: hidden; }
-    .holo-foil::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: var(--holo-op, 0.28);
-      background: linear-gradient(125deg, transparent 20%, rgba(255, 30, 60, 0.32) 38%, rgba(255, 209, 102, 0.24) 52%, rgba(0, 240, 255, 0.24) 66%, transparent 82%);
-      background-size: 200% 200%;
-      background-position: var(--holo-x, 50%) var(--holo-y, 50%);
-      mix-blend-mode: screen;
-      transition: opacity 0.25s ease;
-    }
-
-    /* Kinetic Marquee */
-    @keyframes seTicker {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
-    }
-    .se-marquee-track {
-      display: flex;
-      width: max-content;
-      animation: seTicker 24s linear infinite;
-      will-change: transform;
-    }
-    .se-marquee-wrap:hover .se-marquee-track { animation-play-state: paused; }
-
-    /* 35mm Filmstrip Sprocket Border */
-    .film-sprockets {
-      background-image: repeating-linear-gradient(to right, transparent 0px, transparent 14px, #050507 14px, #050507 26px);
-      height: 10px;
-      opacity: 0.9;
-    }
-
-    /* Shutter Flash & Strobe Shake */
-    @keyframes shutterFlashAnim {
-      0% { opacity: 0.92; }
-      100% { opacity: 0; }
-    }
-    .shutter-flash-active { animation: shutterFlashAnim 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-    @keyframes strobeShake {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      15% { transform: translate3d(-3px, 2px, 0) scale(1.004); }
-      30% { transform: translate3d(3px, -2px, 0) scale(1.006); }
-      50% { transform: translate3d(-2px, -2px, 0); }
-      70% { transform: translate3d(2px, 2px, 0); }
-    }
-    .strobe-active { animation: strobeShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) 2; }
-
-    @keyframes scanLine {
-      0% { top: 0%; opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { top: 100%; opacity: 0; }
-    }
-    .laser-scanner {
-      position: absolute; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, #FF1E3C, #FFD166, #FF1E3C, transparent);
-      box-shadow: 0 0 10px #FF1E3C;
-      animation: scanLine 2.1s ease-in-out infinite;
-    }
-
-    .magnetic-btn {
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
-      will-change: transform;
-    }
-
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #050507; }
-    ::-webkit-scrollbar-thumb { background: #FF1E3C; border-radius: 3px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .se-marquee-track, .laser-scanner, .strobe-active { animation: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/theme.css">
 </head>
-<body class="bg-void text-bone antialiased selection:bg-crimson selection:text-white">
+<body class="bg-void text-crimson antialiased min-h-screen">
 
-  <div class="se-grain" aria-hidden="true"></div>
-  <div id="se-shutter-flash" aria-hidden="true" class="fixed inset-0 pointer-events-none z-[1100] bg-white opacity-0"></div>
   <div id="se-cursor-dot" class="se-cursor-dot" aria-hidden="true"></div>
   <div id="se-cursor-ring" class="se-cursor-ring" aria-hidden="true"></div>
 
   <!-- ========================================================================= -->
-  <!-- 0. OBSIDIAN SPLIT-SHUTTER PRELOADER (138 BPM FREQUENCY LOCK)              -->
+  <!-- AUTH GATE (MINIMAL MATTE BLACK / RED LOGIN & SIGNUP SCREEN)               -->
   <!-- ========================================================================= -->
-  <div id="se-preloader" role="progressbar" aria-label="Booting Social Euphoria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="fixed inset-0 z-[200] bg-void flex flex-col items-center justify-center select-none overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at center, rgba(255,30,60,0.22) 0%, transparent 62%);"></div>
-    <div class="relative z-10 flex flex-col items-center text-center px-6">
-      <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-crimson font-bold mb-4">
-        <span class="w-2 h-2 rounded-full bg-crimson animate-ping"></span>
-        <span>LOCKING FREQUENCY // 138 BPM</span>
-      </div>
-      <div class="font-display text-6xl sm:text-8xl tracking-tight uppercase text-bone leading-none">
-        <span id="preloader-counter-val">0</span><span class="text-crimson">%</span>
-      </div>
-      <div class="w-56 sm:w-72 h-[2px] bg-white/10 mt-5 overflow-hidden rounded-full">
-        <div id="preloader-bar" class="h-full bg-crimson w-0 transition-all duration-75"></div>
-      </div>
-      <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-silver mt-4">
-        30.3165° N · 78.0322° E · DEHRADUN SANCTUARY
-      </p>
-    </div>
-  </div>
-
-  <!-- Floating Hover Cursor Pill -->
-  <div id="se-hover-pill" class="pointer-events-none fixed z-[300] opacity-0 transition-opacity duration-200 px-3.5 py-1.5 rounded-full bg-crimson text-white font-mono text-[10px] uppercase font-bold tracking-wider shadow-[0_0_24px_rgba(255,30,60,0.5)] flex items-center gap-1.5" style="transform: translate3d(-100px, -100px, 0);">
-    <span id="se-hover-pill-text">EXPLORE EDITION</span>
-    <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- FLOATING TEENAGE-ENGINEERING STYLE "CLUB SOUND DECK" (BOTTOM-LEFT HUD)    -->
-  <!-- ========================================================================= -->
-  <aside id="se-sound-deck" aria-label="Club Sound Deck" class="fixed bottom-4 left-4 z-[90] flex items-center gap-2.5 px-3 py-2 rounded-xl bg-carbon/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.75)] select-none">
-    <canvas id="deck-fft-canvas" width="76" height="22" class="block flex-shrink-0 rounded bg-black/70 p-0.5 border border-white/10"></canvas>
-    <button id="deck-audio-btn" onclick="toggleSoundDeckAudio()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-crimson text-bone font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer">
-      <span id="deck-audio-dot" class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
-      <span id="deck-audio-label">SOUND OFF</span>
-    </button>
-    <button id="deck-pulse-btn" onclick="triggerBassDropPulse()" title="Trigger 138 BPM Strobe Pulse" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-crimson hover:bg-white hover:text-void text-white font-mono text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer">
-      <span>138 STROBE</span>
-    </button>
-  </aside>
-
-  <!-- ========================================================================= -->
-  <!-- 1. OBSIDIAN GLASS TOP NAVIGATION                                          -->
-  <!-- ========================================================================= -->
-  <header class="fixed top-0 z-50 w-full bg-void/75 backdrop-blur-xl border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-      <a href="#hero-track" class="inline-flex items-center gap-3 group">
-        <img src="assets/images/social_euphoria_logo.png" alt="Social Euphoria" class="w-8 h-8 rounded-full border border-crimson/60 object-cover">
-        <div class="flex flex-col">
-          <span class="font-display text-2xl tracking-wide uppercase leading-none text-bone group-hover:text-crimson transition-colors">
-            SOCIAL EUPHORIA
-          </span>
-          <span class="font-mono text-[9px] tracking-[0.24em] uppercase text-silver leading-none mt-0.5">
-            DEHRADUN · DOON VALLEY
-          </span>
-        </div>
-      </a>
-
-      <nav class="hidden lg:flex items-center gap-6 font-mono text-[11px] uppercase tracking-widest font-semibold text-silver">
-        <a href="#hero-track" class="nav-item hover:text-bone transition-colors"><span><em class="not-italic text-crimson mr-1">01</em>Home</span></a>
-        <a href="#about" class="nav-item hover:text-bone transition-colors"><span><em class="not-italic text-crimson mr-1">02</em>About Us</span></a>
-        <a href="#whats-on" class="nav-item hover:text-bone transition-colors"><span><em class="not-italic text-crimson mr-1">03</em>What's On</span></a>
-        <a href="#vault" class="nav-item hover:text-bone transition-colors"><span><em class="not-italic text-crimson mr-1">04</em>Gallery</span></a>
-        <a href="#status" class="nav-item hover:text-bone transition-colors"><span><em class="not-italic text-crimson mr-1">05</em>Contact Us</span></a>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <button onclick="openInviteModal()" class="magnetic-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-crimson hover:bg-white hover:text-void text-white font-mono text-[11px] uppercase tracking-wider font-bold shadow-[0_0_24px_rgba(255,30,60,0.4)] cursor-pointer">
-          <span>Book Your Passes</span>
-          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-        </button>
-        <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-lg text-bone hover:bg-white/10 cursor-pointer" aria-label="Toggle navigation">
-          <i data-lucide="menu" class="w-5 h-5"></i>
-        </button>
-      </div>
-    </div>
-
-    <div id="mobile-nav" class="hidden lg:hidden border-t border-white/10 bg-carbon/95 backdrop-blur-xl px-6 py-5 flex flex-col gap-3.5 font-mono text-xs uppercase tracking-widest font-semibold">
-      <a href="#hero-track" onclick="toggleMobileNav()" class="py-2 text-bone border-b border-white/10"><span class="text-crimson mr-2">01</span> Home</a>
-      <a href="#about" onclick="toggleMobileNav()" class="py-2 text-silver hover:text-bone border-b border-white/10"><span class="text-crimson mr-2">02</span> About Us</a>
-      <a href="#whats-on" onclick="toggleMobileNav()" class="py-2 text-silver hover:text-bone border-b border-white/10"><span class="text-crimson mr-2">03</span> What's On</a>
-      <a href="#vault" onclick="toggleMobileNav()" class="py-2 text-silver hover:text-bone border-b border-white/10"><span class="text-crimson mr-2">04</span> Gallery</a>
-      <a href="#status" onclick="toggleMobileNav()" class="py-2 text-silver hover:text-bone border-b border-white/10"><span class="text-crimson mr-2">05</span> Contact Us</a>
-      <button onclick="toggleMobileNav(); openInviteModal();" class="w-full mt-2 py-3.5 rounded-full bg-crimson text-white font-bold text-center tracking-widest">
-        BOOK YOUR PASSES ↗
-      </button>
-    </div>
-  </header>
-
-  <main class="relative">
-
-    <!-- ========================================================================= -->
-    <!-- 2. FULL-BLEED VIDEO + THREE.JS WEBGL SHADER HERO (220vh PINNED SCRUB)     -->
-    <!-- ========================================================================= -->
-    <section id="hero-track" class="relative" style="height: 210vh;">
-      <div id="hero-sticky" class="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col justify-between px-4 sm:px-8 pt-24 pb-10" style="perspective: 1200px;">
-        
-        <!-- Full-Bleed Underground Reel Video -->
-        <video id="hero-bg-video" autoplay muted loop playsinline poster="assets/images/after_dark.jpg" class="absolute inset-0 w-full h-full object-cover opacity-55 scale-105 will-change-transform">
-          <source src="assets/videos/reel_afterdark.mp4" type="video/mp4">
-        </video>
-
-        <!-- Crimson Volumetric Vignette -->
-        <div id="hero-vignette" class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 45%, rgba(255,30,60,0.18) 0%, rgba(5,5,7,0.72) 55%, #050507 95%);"></div>
-
-        <!-- Three.js WebGL Interactive Particle & Laser Grid Canvas -->
-        <canvas id="se-webgl-hero" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-[3]"></canvas>
-
-        <!-- Top Telemetry Bar -->
-        <div id="hero-telemetry" class="relative z-10 max-w-7xl mx-auto w-full flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-silver">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
-            <span class="w-2 h-2 rounded-full bg-crimson animate-ping"></span>
-            <span class="text-bone font-bold">NEXT GATE LOCK: 21:00 IST</span>
-          </div>
-          <div class="inline-flex items-center gap-3 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
-            <span>CURATED BY ABHAY RAWAT</span>
-            <span class="text-crimson font-bold">// 138 BPM</span>
-          </div>
-        </div>
-
-        <!-- Monumental Split Kinetic Title -->
-        <div class="relative z-10 my-auto text-center flex flex-col items-center pointer-events-none" style="transform-style: preserve-3d;">
-          <p id="hero-eyebrow" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.34em] text-gold font-bold mb-3">
-            DEHRADUN · INVITE-ONLY HIMALAYAN ESTATES
-          </p>
-          <h1 class="font-display text-[clamp(4.2rem,15vw,13rem)] leading-[0.86] tracking-[-0.02em] uppercase select-none">
-            <span id="hero-word-social" class="block text-bone will-change-transform">SOCIAL</span>
-            <span id="hero-word-euphoria" class="block text-crimson will-change-transform" style="text-shadow: 0 0 60px rgba(255,30,60,0.45);">EUPHORIA</span>
-          </h1>
-          <p id="hero-tagline" class="font-body text-sm sm:text-lg text-bone/85 max-w-xl mt-5 font-medium">
-            Curating hell to have fun. Secret mountain villas, industrial bunkers, and zero phone flashes on the dancefloor.
-          </p>
-          <div id="hero-cta-row" class="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-4">
-            <button onclick="openInviteModal()" class="magnetic-btn px-7 py-3.5 rounded-full bg-crimson hover:bg-white hover:text-void text-white font-mono text-xs uppercase tracking-widest font-bold shadow-[0_0_32px_rgba(255,30,60,0.5)] cursor-pointer">
-              <span>Book Your Passes ↗</span>
-            </button>
-            <a href="#whats-on" class="magnetic-btn px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-bone font-mono text-xs uppercase tracking-widest font-bold">
-              <span>What's On</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Bottom Scroll Cue -->
-        <div id="hero-scroll-cue" class="relative z-10 flex items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.28em] text-silver">
-          <span>SCROLL TO ENTER</span>
-          <i data-lucide="chevron-down" class="w-4 h-4 text-crimson animate-bounce"></i>
-        </div>
-      </div>
-    </section>
-
-    <!-- Kinetic Marquee Strip -->
-    <div class="se-marquee-wrap relative z-20 w-full overflow-hidden border-y border-white/10 bg-crimson text-white py-3 select-none">
-      <div id="se-marquee-track" class="se-marquee-track font-display text-xl sm:text-2xl uppercase tracking-wider flex items-center gap-8">
-        <span>DEHRADUN EVENTS &amp; NIGHTLIFE</span><span class="text-void">///</span>
-        <span>ROOFTOP PARTIES &amp; MUSIC EXPERIENCES</span><span class="text-void">///</span>
-        <span>THE WHITE LOTUS · TOMATINA · HOLI</span><span class="text-void">///</span>
-        <span>SUNSET SOIRÉE · SLEEPOVER · SIN CITY</span><span class="text-void">///</span>
-        <span>AFTER DARK · SPEED DRIFT</span><span class="text-void">///</span>
-        <span>DEHRADUN EVENTS &amp; NIGHTLIFE</span><span class="text-void">///</span>
-        <span>ROOFTOP PARTIES &amp; MUSIC EXPERIENCES</span><span class="text-void">///</span>
-        <span>THE WHITE LOTUS · TOMATINA · HOLI</span><span class="text-void">///</span>
-        <span>SUNSET SOIRÉE · SLEEPOVER · SIN CITY</span><span class="text-void">///</span>
-        <span>AFTER DARK · SPEED DRIFT</span><span class="text-void">///</span>
-      </div>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- 2b. 02 // ABOUT SOCIAL EUPHORIA                                           -->
-    <!-- ========================================================================= -->
-    <section id="about" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-b border-white/10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-5">
-          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden border border-crimson/40 shadow-[0_24px_60px_rgba(255,30,60,0.18)]">
-            <img src="assets/images/abhay_rawat_card.jpg" alt="Social Euphoria Dehradun Collective" class="w-full h-full object-cover">
-            <div class="absolute inset-0 bg-gradient-to-t from-void via-transparent to-transparent"></div>
-            <div class="absolute bottom-5 left-5 right-5 font-mono text-[10px] uppercase tracking-widest text-gold font-bold">
-              02 // ABOUT SOCIAL EUPHORIA · EST. DEHRADUN
-            </div>
-          </div>
-        </div>
-        <div class="lg:col-span-7 space-y-6">
-          <span class="font-mono text-xs uppercase tracking-[0.26em] font-bold text-crimson block">
-            // 02 · ABOUT US
-          </span>
-          <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-[0.95] text-bone">
-            EVENTS &amp; NIGHTLIFE IN <span class="text-crimson">DEHRADUN</span>
-          </h2>
-          <p class="font-body text-base sm:text-lg text-bone/90 leading-relaxed">
-            Social Euphoria is a Dehradun-based event and nightlife collective creating experiences beyond the ordinary. From exclusive rooftop parties and immersive music experiences to themed celebrations and curated social gatherings, we bring people together through events that make every occasion memorable.
-          </p>
-          <p class="font-body text-sm sm:text-base text-silver leading-relaxed">
-            Rooted in the culture of Dehradun, we are here to create a space for music, creativity, community and nightlife. Whether you’re looking for the best parties in Dehradun, exciting weekend plans or unique social experiences, Social Euphoria brings the city’s evolving event scene to life.
-          </p>
-          <div class="p-5 rounded-xl bg-carbon border-l-4 border-crimson">
-            <p class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-bone">
-              We don’t just organise events. <span class="text-crimson">We create moments worth showing up for.</span>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 3. 03 // WHAT'S ON & THE ARCHIVE — ALL 8 OFFICIAL EXPERIENCES             -->
-    <!-- ========================================================================= -->
-    <section id="whats-on" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-white/15 pb-6">
-        <div>
-          <span class="font-mono text-xs uppercase tracking-[0.26em] font-bold text-crimson block mb-2">
-            // 03 · WHAT'S ON &amp; THE ARCHIVE
-          </span>
-          <h2 class="font-display text-5xl sm:text-7xl md:text-8xl uppercase tracking-tight leading-none text-bone">
-            EVERY EVENT HAS A <span class="text-crimson">STORY</span>
-          </h2>
-        </div>
-        <div class="flex flex-col items-start md:items-end gap-3">
-          <p class="font-body text-sm text-silver max-w-md md:text-right leading-relaxed">
-            These are some of ours. Hover any card to preview the atmosphere or open the full Archive page.
-          </p>
-          <a href="archive.html" class="magnetic-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-crimson/60 bg-carbon hover:bg-crimson text-bone font-mono text-[11px] font-bold uppercase tracking-wider transition-colors">
-            <span>Open Full Archive Page</span>
-            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- Filter Bar -->
-      <div id="editions-filter-bar" class="flex flex-wrap items-center gap-2.5 mb-10 font-mono text-[11px] font-bold uppercase tracking-wider">
-        <button onclick="filterEditions('all', this)" class="edition-filter-btn px-4 py-2 rounded-full border border-crimson bg-crimson text-white transition-all cursor-pointer">ALL EVENTS (08)</button>
-        <button onclick="filterEditions('night', this)" class="edition-filter-btn px-4 py-2 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-all cursor-pointer">NIGHTLIFE &amp; FESTIVALS</button>
-        <button onclick="filterEditions('day', this)" class="edition-filter-btn px-4 py-2 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-all cursor-pointer">POOLSIDE &amp; SUNDOWNERS</button>
-        <button onclick="filterEditions('themed', this)" class="edition-filter-btn px-4 py-2 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-all cursor-pointer">THEMED &amp; ADRENALINE</button>
-      </div>
-
-      <!-- 3:4 Poster Grid (All 8 Official Social Euphoria Events) -->
-      <div id="editions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
-
-        <!-- 01: The White Lotus -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-white/10 p-3.5 cursor-pointer overflow-hidden" data-category="day" data-video="assets/videos/reel_sunset.mp4" data-event-title="THE WHITE LOTUS" onclick="openEventDetail('whitelotus')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/white_lotus.jpg" alt="The White Lotus Pool Party" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-white text-void">POOL PARTY · WHITE THEME</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">01. The White Lotus</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">An all-white affair, with nothing but summer energy.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Sun-soaked afternoons, poolside music, summer aesthetics and an unforgettable Dehradun crowd.</p>
-          </div>
-        </article>
-
-        <!-- 02: Tomatina -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-crimson/35 p-3.5 cursor-pointer overflow-hidden" data-category="themed" data-video="assets/videos/reel_h2oli.mp4" data-event-title="TOMATINA FESTIVAL" onclick="openEventDetail('tomatina')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/h2oli_real_2.jpg" alt="Tomatina Dehradun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-crimson text-white">FESTIVAL · THEMED PARTY</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">02. Tomatina</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">Things got messy. And that was exactly the point.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Inspired by Spain’s La Tomatina — music, madness, throwing tomatoes and unapologetic chaos.</p>
-          </div>
-        </article>
-
-        <!-- 03: Holi -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-white/10 p-3.5 cursor-pointer overflow-hidden" data-category="night" data-video="assets/videos/reel_h2oli.mp4" data-event-title="HOLI 2.0 FESTIVAL" onclick="openEventDetail('holi')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/h2oli_festival.jpg" alt="Holi Celebration Dehradun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-gold text-void">HOLI · MUSIC FESTIVAL</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">03. Holi</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">More colours. More music. More madness.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Vibrant colours, dancing and high-energy celebrations with the signature Social Euphoria twist.</p>
-          </div>
-        </article>
-
-        <!-- 04: Sunset Soiree -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-white/10 p-3.5 cursor-pointer overflow-hidden" data-category="day" data-video="assets/videos/reel_sunset.mp4" data-event-title="SUNSET SOIRÉE" onclick="openEventDetail('sunset')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/sunset_soiree.jpg" alt="Sunset Soirée Dehradun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-black/85 text-gold border border-gold/40">SUNDOWNER · LIFESTYLE</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">04. Sunset Soirée</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">Golden skies. Good music. Even better company.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Dehradun’s sundowner culture at its best — golden-hour views, curated music, and effortless vibes.</p>
-          </div>
-        </article>
-
-        <!-- 05: Sleepover -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-white/10 p-3.5 cursor-pointer overflow-hidden" data-category="themed" data-video="assets/videos/reel_cameraroll.mp4" data-event-title="SLEEPOVER PARTY" onclick="openEventDetail('sleepover')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/cameraroll_2.jpg" alt="Sleepover Pajama Party" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-white/90 text-void">PAJAMA PARTY · THEMED</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">05. Sleepover</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">Pyjamas on. Inhibitions off.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Cosy aesthetics, playful energy, music, and unexpected moments that felt like the ultimate sleepover.</p>
-          </div>
-        </article>
-
-        <!-- 06: Sin City -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-crimson/40 p-3.5 cursor-pointer overflow-hidden" data-category="night" data-video="assets/videos/reel_afterdark.mp4" data-event-title="SIN CITY CHRISTMAS" onclick="openEventDetail('sincity')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/afterdark_real_1.jpg" alt="Sin City Christmas Dehradun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-crimson text-white">CHRISTMAS · LUXURY</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">06. Sin City</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">A little festive. A little forbidden. Entirely unforgettable.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">A sophisticated twist to Christmas in Dehradun — elegant aesthetics, festive glamour, and elevated flair.</p>
-          </div>
-        </article>
-
-        <!-- 07: After Dark -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-crimson/40 p-3.5 cursor-pointer overflow-hidden" data-category="night" data-video="assets/videos/reel_afterdark.mp4" data-event-title="AFTER DARK HALLOWEEN" onclick="openEventDetail('afterdark')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/after_dark.jpg" alt="After Dark Halloween Dehradun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-crimson text-white">HALLOWEEN · NIGHTLIFE</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">07. After Dark</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">When the sun goes down, the real stories begin.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Immersive Halloween nightlife in Dehradun — costumes alive, darker atmosphere, after-hours energy.</p>
-          </div>
-        </article>
-
-        <!-- 08: Speed Drift -->
-        <article class="se-edition-card group relative rounded-2xl bg-carbon border border-white/10 p-3.5 cursor-pointer overflow-hidden" data-category="themed" data-video="assets/videos/reel_cameraroll.mp4" data-event-title="SPEED DRIFT MOTORSPORT" onclick="openEventDetail('speeddrift')">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black mb-3.5">
-            <img src="assets/images/gallery_1.jpg" alt="Speed Drift Dehradun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <video muted loop playsinline preload="none" class="edition-hover-video absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"></video>
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider bg-cyan text-void">AUTOMOTIVE · ADRENALINE</span>
-          </div>
-          <div class="space-y-1">
-            <h3 class="font-display text-2xl uppercase text-bone group-hover:text-crimson transition-colors">08. Speed Drift</h3>
-            <p class="font-mono text-[10px] text-gold uppercase tracking-wider">Built for the thrill. Driven by adrenaline.</p>
-            <p class="font-body text-xs text-silver line-clamp-2">Celebrating speed, automotive culture, high-performance machines, and motorsport adrenaline in Dehradun.</p>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 4. GATE & VALLEY PROTOCOL + 138 BPM ACOUSTIC MATRIX                       -->
-    <!-- ========================================================================= -->
-    <section id="sanctuary" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 border-y border-white/10 bg-carbon/60">
-      <div class="max-w-7xl mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-14">
-          <div class="lg:col-span-7">
-            <span class="font-mono text-xs uppercase tracking-[0.26em] font-bold text-crimson block mb-2">
-              // PRE-NIGHT BRIEFING &amp; ACOUSTICS
-            </span>
-            <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-none text-bone">
-              GATE &amp; VALLEY <span class="text-crimson">PROTOCOL</span>
-            </h2>
-          </div>
-          <div class="lg:col-span-5">
-            <!-- Animated 138 BPM Acoustic Curve -->
-            <div class="p-4 rounded-xl bg-void border border-white/10">
-              <div class="flex justify-between font-mono text-[10px] uppercase tracking-widest text-silver mb-2">
-                <span>VALLEY ACOUSTIC CURVE</span>
-                <span class="text-crimson font-bold">138 BPM PEAK</span>
-              </div>
-              <svg viewBox="0 0 320 48" class="w-full h-10" fill="none">
-                <path d="M0 36 Q 35 36, 65 24 T 130 14 T 195 28 T 260 10 T 320 22" stroke="#FF1E3C" stroke-width="2" stroke-linecap="round"/>
-                <path d="M0 40 Q 45 20, 90 32 T 180 18 T 270 30 T 320 14" stroke="#FFD166" stroke-width="1.2" opacity="0.6"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div class="p-6 rounded-2xl bg-void border border-crimson/30 hover:border-crimson transition-colors space-y-3">
-            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-gold font-bold">
-              <span>01 // CURFEW</span><i data-lucide="clock" class="w-4 h-4 text-crimson"></i>
-            </div>
-            <h3 class="font-display text-2xl uppercase text-bone">21:00 GATE LOCK</h3>
-            <p class="font-body text-xs text-silver leading-relaxed">Doors seal at 21:00 IST sharp. No late-entry exceptions, even with an issued pass, keeping the room locked before peak energy.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-void border border-white/10 hover:border-crimson transition-colors space-y-3">
-            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-gold font-bold">
-              <span>02 // LOCATION</span><i data-lucide="map-pin" class="w-4 h-4 text-cyan"></i>
-            </div>
-            <h3 class="font-display text-2xl uppercase text-bone">PIN DROP T-4H</h3>
-            <p class="font-body text-xs text-silver leading-relaxed">Exact Mussoorie Road estate or bunker pins unlock in your Passbook &amp; WhatsApp 4 hours prior to doors.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-void border border-white/10 hover:border-crimson transition-colors space-y-3">
-            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-gold font-bold">
-              <span>03 // PRESENCE</span><i data-lucide="eye-off" class="w-4 h-4 text-gold"></i>
-            </div>
-            <h3 class="font-display text-2xl uppercase text-bone">NO PHONE FLASH</h3>
-            <p class="font-body text-xs text-silver leading-relaxed">Phone cameras are sticker-sealed at Gate 01. Our 35mm film crew documents the night and drops the Vault 48h later.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-void border border-white/10 hover:border-crimson transition-colors space-y-3">
-            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-gold font-bold">
-              <span>04 // TRANSIT</span><i data-lucide="mountain" class="w-4 h-4 text-bone"></i>
-            </div>
-            <h3 class="font-display text-2xl uppercase text-bone">VALLEY SHUTTLES</h3>
-            <p class="font-body text-xs text-silver leading-relaxed">Mussoorie Road hairpins drop 4–6°C after midnight. Bring a layer; valet &amp; shuttles run continuously from Rajpur Road.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 5. DOSSIER & PASSBOOK TERMINAL (LOCALSTORAGE PERSISTENCE)                 -->
-    <!-- ========================================================================= -->
-    <section id="status" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-3xl mx-auto text-center">
-      <span class="font-mono text-xs uppercase tracking-[0.26em] font-bold text-crimson block mb-2">
-        // ENCRYPTED PASSBOOK TERMINAL
-      </span>
-      <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight text-bone leading-none mb-4">
-        CHECK YOUR <span class="text-crimson">STATUS</span>
-      </h2>
-      <p class="font-body text-sm sm:text-base text-silver mb-7">
-        Enter your registered email, phone, or dossier code to inspect batch review progress or unlock your holographic QR Gate Pass.
-      </p>
-
-      <div class="flex flex-wrap items-center justify-center gap-2 mb-8 font-mono text-[10px] font-bold uppercase tracking-wider">
-        <button type="button" onclick="fillStatusDemo('aryan@doon.in')" class="px-3.5 py-1.5 rounded-full border border-white/20 bg-carbon hover:border-crimson hover:text-white text-bone transition-colors cursor-pointer">
-          DEMO APPROVED: aryan@doon.in
-        </button>
-        <button type="button" onclick="fillStatusDemo('waitlist@doon.in')" class="px-3.5 py-1.5 rounded-full border border-white/20 bg-carbon hover:border-gold hover:text-gold text-silver transition-colors cursor-pointer">
-          DEMO QUEUED: waitlist@doon.in
-        </button>
-      </div>
-
-      <div class="bg-carbon border border-white/15 rounded-2xl p-6 sm:p-10 text-left shadow-2xl">
-        <form id="statusLookupForm" onsubmit="handleStatusLookup(event)" class="space-y-4">
-          <div>
-            <label for="statusQueryInput" class="block font-mono text-[10px] uppercase tracking-widest text-gold font-bold mb-2">
-              EMAIL, PHONE, OR DOSSIER CODE
-            </label>
-            <input type="text" id="statusQueryInput" required placeholder="aryan@doon.in or SE-2026-..." class="w-full px-4 py-3.5 rounded-xl bg-void border border-white/20 text-bone placeholder-white/30 font-mono text-xs sm:text-sm focus:outline-none focus:border-crimson transition-colors">
-          </div>
-          <button type="submit" class="magnetic-btn w-full py-4 rounded-xl bg-crimson hover:bg-white hover:text-void text-white font-mono text-xs uppercase tracking-widest font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
-            <span>Inspect Dossier Status</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
-
-        <!-- Queued / Pre-Approval State -->
-        <div id="statusQueuedBox" class="hidden mt-8 pt-8 border-t border-white/10">
-          <div class="p-6 rounded-xl bg-void border border-gold/30 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-              <span id="queuedDossierCode" class="font-mono text-[10px] uppercase tracking-wider text-gold font-bold">DOSSIER // SE-2026-WAIT7</span>
-              <span class="px-2.5 py-1 rounded-full font-mono text-[9px] font-bold bg-gold/20 text-gold border border-gold/40 uppercase tracking-wider">PRE-APPROVAL // IN BATCH QUEUE</span>
-            </div>
-            <div class="grid grid-cols-2 gap-4 font-mono text-xs">
-              <div><span class="text-silver block text-[9px]">APPLICANT</span><span id="queuedGuestName" class="font-bold text-bone">GUEST</span></div>
-              <div><span class="text-silver block text-[9px]">EDITION</span><span id="queuedEditionName" class="font-bold text-gold">Sin City Nocturne</span></div>
-            </div>
-            <div class="space-y-2 pt-1">
-              <div class="flex justify-between font-mono text-[9px] uppercase tracking-wider text-silver">
-                <span class="text-gold">01 RECEIVED</span><span class="text-gold">02 COMMITTEE VETTING</span><span class="opacity-40">03 PASS ISSUED</span>
-              </div>
-              <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden"><div class="h-full w-2/3 bg-gold rounded-full"></div></div>
-            </div>
-            <p class="font-body text-xs text-silver">QR entry passes &amp; exact estate pins unlock only after committee approval.</p>
-            <button type="button" onclick="simulateApproveCurrentQueued()" class="w-full py-2.5 rounded-lg border border-gold/50 hover:bg-gold hover:text-void text-gold font-mono text-[10px] uppercase tracking-widest font-bold transition-colors cursor-pointer">
-              [ DEMO: SIMULATE COMMITTEE APPROVAL → ]
-            </button>
-          </div>
-        </div>
-
-        <!-- Not Found State -->
-        <div id="statusNotFoundBox" class="hidden mt-8 pt-8 border-t border-white/10">
-          <div class="p-5 rounded-xl bg-void border border-crimson/50 font-mono text-xs space-y-2">
-            <p class="text-crimson font-bold uppercase">NO MATCHING DOSSIER FOUND</p>
-            <p class="text-silver font-body">Submit an invite request or try the demo keys (`aryan@doon.in` or `waitlist@doon.in`).</p>
-            <button type="button" onclick="openInviteModal()" class="text-gold hover:underline font-bold uppercase text-[11px] cursor-pointer">Request Invite Now →</button>
-          </div>
-        </div>
-
-        <!-- Approved Pass State -->
-        <div id="statusResultBox" class="hidden mt-8 pt-8 border-t border-white/10">
-          <div class="holo-foil p-6 rounded-xl bg-void border border-crimson/50 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-              <span id="resDossierCode" class="font-mono text-[10px] uppercase tracking-wider text-gold font-bold">DOSSIER // SE-2026-9842X</span>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[9px] font-bold bg-crimson text-white uppercase tracking-wider">
-                <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> APPROVED · PASS ISSUED
-              </span>
-            </div>
-            <div class="grid grid-cols-2 gap-4 font-mono text-xs">
-              <div><span class="text-silver block text-[9px]">GUEST</span><span id="resGuestName" class="font-bold text-bone">ARYAN SHARMA</span></div>
-              <div><span class="text-silver block text-[9px]">EDITION &amp; GATE</span><span id="resEditionGate" class="font-bold text-gold">Sin City · Gate 01</span></div>
-            </div>
-            <div class="relative flex items-center gap-4 bg-carbon p-3.5 rounded-xl border border-white/10 overflow-hidden">
-              <div class="relative flex-shrink-0">
-                <canvas id="statusQrCanvas" width="84" height="84" class="w-21 h-21 rounded bg-white p-1 block"></canvas>
-                <div class="laser-scanner"></div>
-              </div>
-              <div class="font-mono text-[10px] space-y-1 text-silver">
-                <p class="font-bold text-bone">OFFICIAL ENCRYPTED PASS</p>
-                <p>Gate lock 21:00 IST sharp. Zero flash.</p>
-                <button type="button" onclick="downloadPassPng()" class="text-crimson hover:text-gold font-bold pt-1 block cursor-pointer">
-                  Download 1080×1920 Story Pass PNG ↗
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 6. THE 35MM VAULT — FILMSTRIP CONTACT SHEET & HORIZONTAL SCRUB            -->
-    <!-- ========================================================================= -->
-    <section id="vault" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-white/15 pb-6">
-        <div>
-          <span class="font-mono text-xs uppercase tracking-[0.26em] font-bold text-crimson block mb-2">// UNFILTERED ARCHIVE</span>
-          <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight text-bone leading-none">
-            THE 35MM <span class="text-crimson">VAULT</span>
-          </h2>
-        </div>
-        <p class="font-body text-sm sm:text-base text-silver max-w-md">
-          Disposable flash frames from hidden mountain villas, pool takeovers, and laser tunnels across the Doon Valley.
+  <section id="auth-gate" class="min-h-screen w-full bg-void text-crimson flex items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-md bg-surface border border-crimson p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2 border-b border-crimson pb-5">
+        <h1 class="font-display text-4xl sm:text-5xl uppercase tracking-wide text-crimson leading-none">
+          SOCIAL EUPHORIA
+        </h1>
+        <p class="font-mono text-xs uppercase tracking-widest text-crimson">
+          DEHRADUN · MEMBERS ACCESS
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 mb-6 font-mono text-[10px] font-bold uppercase tracking-wider">
-        <button onclick="filterVaultRolls('all', this)" class="vault-filter-btn px-3.5 py-1.5 rounded-full border border-crimson bg-crimson text-white transition-colors cursor-pointer">ALL ROLLS (06)</button>
-        <button onclick="filterVaultRolls('night', this)" class="vault-filter-btn px-3.5 py-1.5 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-colors cursor-pointer">NIGHT // BUNKER</button>
-        <button onclick="filterVaultRolls('day', this)" class="vault-filter-btn px-3.5 py-1.5 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-colors cursor-pointer">DAY // SUNSET &amp; H²OLI</button>
-        <button onclick="filterVaultRolls('flash', this)" class="vault-filter-btn px-3.5 py-1.5 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-colors cursor-pointer">35MM FLASH</button>
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-3 gap-2 font-mono text-[11px] uppercase font-bold">
+        <button id="auth-tab-login" type="button" onclick="switchAuthTab('login')" class="se-btn is-active py-2 text-center">Login</button>
+        <button id="auth-tab-signup" type="button" onclick="switchAuthTab('signup')" class="se-btn py-2 text-center">Sign Up</button>
+        <button id="auth-tab-forgot" type="button" onclick="switchAuthTab('forgot')" class="se-btn py-2 text-center">Reset</button>
       </div>
 
-      <div class="relative rounded-2xl border border-white/15 bg-carbon p-4 sm:p-6 overflow-hidden">
-        <div class="film-sprockets w-full mb-4 bg-white/80 rounded-sm"></div>
-        <div id="vault-film-track" class="grid grid-cols-2 md:flex md:flex-nowrap gap-4 sm:gap-6 will-change-transform">
-          <div class="vault-frame md:w-[290px] md:flex-shrink-0 group relative overflow-hidden rounded-lg border border-white/15 aspect-[4/5] bg-black cursor-pointer" data-roll="night" data-caption="EXP 01A // ROLL #01 · DOON VALLEY" onclick="openLightboxByIndex(0)">
-            <img src="assets/images/cameraroll_1.jpg" alt="Vault 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-crimson text-white font-mono text-[8px] font-bold">EXP 01A</span>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-gold font-mono text-[8px]">ROLL #01 // DOON</span>
-          </div>
-          <div class="vault-frame md:w-[290px] md:flex-shrink-0 group relative overflow-hidden rounded-lg border border-white/15 aspect-[4/5] bg-black cursor-pointer" data-roll="night" data-caption="EXP 02A // ROLL #02 · SIN CITY BUNKER" onclick="openLightboxByIndex(1)">
-            <img src="assets/images/afterdark_real_3.jpg" alt="Vault 2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-crimson text-white font-mono text-[8px] font-bold">EXP 02A</span>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-gold font-mono text-[8px]">ROLL #02 // BUNKER</span>
-          </div>
-          <div class="vault-frame md:w-[290px] md:flex-shrink-0 group relative overflow-hidden rounded-lg border border-white/15 aspect-[4/5] bg-black cursor-pointer" data-roll="day" data-caption="EXP 03A // ROLL #03 · SUNSET SOIRÉES" onclick="openLightboxByIndex(2)">
-            <img src="assets/images/sunset_real_3.jpg" alt="Vault 3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-crimson text-white font-mono text-[8px] font-bold">EXP 03A</span>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-gold font-mono text-[8px]">ROLL #03 // SUNSET</span>
-          </div>
-          <div class="vault-frame md:w-[290px] md:flex-shrink-0 group relative overflow-hidden rounded-lg border border-white/15 aspect-[4/5] bg-black cursor-pointer" data-roll="day" data-caption="EXP 04A // ROLL #04 · H²OLI POOL RAVE" onclick="openLightboxByIndex(3)">
-            <img src="assets/images/h2oli_real_3.jpg" alt="Vault 4" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-crimson text-white font-mono text-[8px] font-bold">EXP 04A</span>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-gold font-mono text-[8px]">ROLL #04 // H²OLI</span>
-          </div>
-          <div class="vault-frame md:w-[290px] md:flex-shrink-0 group relative overflow-hidden rounded-lg border border-white/15 aspect-[4/5] bg-black cursor-pointer" data-roll="flash" data-caption="EXP 05A // ROLL #05 · 35MM FLASH" onclick="openLightboxByIndex(4)">
-            <img src="assets/images/cameraroll_3.jpg" alt="Vault 5" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-crimson text-white font-mono text-[8px] font-bold">EXP 05A</span>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-gold font-mono text-[8px]">ROLL #05 // FLASH</span>
-          </div>
-          <div class="vault-frame md:w-[290px] md:flex-shrink-0 group relative overflow-hidden rounded-lg border border-white/15 aspect-[4/5] bg-black cursor-pointer" data-roll="flash" data-caption="EXP 06A // ROLL #06 · 138 BPM TUNNEL" onclick="openLightboxByIndex(5)">
-            <img src="assets/images/gallery_1.jpg" alt="Vault 6" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-            <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-crimson text-white font-mono text-[8px] font-bold">EXP 06A</span>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/80 text-gold font-mono text-[8px]">ROLL #06 // 138 BPM</span>
-          </div>
+      <!-- Status / Error Message -->
+      <div id="auth-status-msg" class="hidden p-3 border border-crimson bg-void font-mono text-xs text-crimson"></div>
+
+      <!-- Login Form -->
+      <form id="auth-form-login" onsubmit="handleAuthLogin(event)" class="space-y-4">
+        <div>
+          <label for="login-email" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Email</label>
+          <input id="login-email" type="email" required placeholder="you@domain.com" class="w-full px-3.5 py-2.5 font-mono text-xs">
         </div>
-        <div class="film-sprockets w-full mt-4 bg-white/80 rounded-sm"></div>
-      </div>
-    </section>
-
-    <!-- ========================================================================= -->
-    <!-- 7. MATTER.JS 2D RIGID-BODY SANDBOX — "BACKSTAGE PASS DROP"                -->
-    <!-- ========================================================================= -->
-    <section id="physics-playground" class="relative z-20 py-20 px-4 sm:px-8 max-w-7xl mx-auto">
-      <div class="bg-carbon border border-white/15 rounded-2xl overflow-hidden shadow-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5 border-b border-white/10 bg-void/60">
-          <div>
-            <span class="font-mono text-[10px] uppercase tracking-[0.24em] font-bold text-crimson block mb-1">// INTERACTIVE RIGID-BODY SANCTUARY</span>
-            <h2 class="font-display text-3xl sm:text-5xl uppercase tracking-tight text-bone leading-none">BACKSTAGE PASS DROP</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button id="zero-g-btn" onclick="toggleZeroGravity()" class="magnetic-btn px-3.5 py-2 rounded-full bg-white/10 hover:bg-gold hover:text-void text-bone border border-white/20 font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-              <span id="zero-g-label">ZERO-G: OFF</span>
-            </button>
-            <button onclick="resetPhysicsPlayground()" class="magnetic-btn px-3.5 py-2 rounded-full bg-white/10 hover:bg-white hover:text-void text-bone border border-white/20 font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-              <span>RESET</span>
-            </button>
-            <button onclick="spawnMorePhysicsPasses()" class="magnetic-btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-crimson hover:bg-white hover:text-void text-white font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-              <span>DROP PASSES</span>
-              <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
+        <div>
+          <label for="login-password" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Password</label>
+          <input id="login-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 font-mono text-xs">
         </div>
-        <div id="matter-stage" class="relative w-full h-[360px] sm:h-[420px] bg-void/80 overflow-hidden cursor-grab active:cursor-grabbing" style="background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 24px 24px;">
-          <canvas id="matter-canvas" class="block w-full h-full"></canvas>
-          <div class="pointer-events-none absolute bottom-3 left-4 font-mono text-[9px] uppercase tracking-[0.2em] text-silver">
-            GRAB, DRAG &amp; TOSS ARTIFACTS // 60FPS PHYSICS
-          </div>
+        <button type="submit" class="se-btn w-full py-3 font-mono text-xs uppercase tracking-widest font-bold">
+          Login ↗
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="auth-form-signup" onsubmit="handleAuthSignup(event)" class="hidden space-y-4">
+        <div>
+          <label for="signup-name" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Full Name</label>
+          <input id="signup-name" type="text" required placeholder="Your Name" class="w-full px-3.5 py-2.5 font-mono text-xs">
         </div>
-      </div>
-    </section>
+        <div>
+          <label for="signup-email" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Email</label>
+          <input id="signup-email" type="email" required placeholder="you@domain.com" class="w-full px-3.5 py-2.5 font-mono text-xs">
+        </div>
+        <div>
+          <label for="signup-password" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Password (min 6 chars)</label>
+          <input id="signup-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 font-mono text-xs">
+        </div>
+        <button type="submit" class="se-btn w-full py-3 font-mono text-xs uppercase tracking-widest font-bold">
+          Create Account ↗
+        </button>
+      </form>
 
-  </main>
+      <!-- Forgot Password Form -->
+      <form id="auth-form-forgot" onsubmit="handleAuthForgot(event)" class="hidden space-y-4">
+        <div>
+          <label for="forgot-email" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Registered Email</label>
+          <input id="forgot-email" type="email" required placeholder="you@domain.com" class="w-full px-3.5 py-2.5 font-mono text-xs">
+        </div>
+        <button type="submit" class="se-btn w-full py-3 font-mono text-xs uppercase tracking-widest font-bold">
+          Send Reset Link ↗
+        </button>
+      </form>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-white/10 bg-void px-6 sm:px-12 py-14">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-      <div>
-        <span class="font-display text-3xl uppercase tracking-wide text-bone">SOCIAL EUPHORIA</span>
-        <p class="font-mono text-[11px] text-silver mt-1">© 2026 SOCIAL EUPHORIA · DEHRADUN, UTTARAKHAND</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-6 font-mono text-xs uppercase tracking-widest text-silver">
-        <a href="#about" class="hover:text-crimson transition-colors">About Us</a>
-        <a href="#whats-on" class="hover:text-crimson transition-colors">What's On</a>
-        <a href="archive.html" class="hover:text-crimson transition-colors">Archive</a>
-        <a href="#vault" class="hover:text-crimson transition-colors">Gallery</a>
-        <a href="#status" class="hover:text-crimson transition-colors">Contact Us</a>
-        <a href="https://instagram.com/socialeuphoriaa" target="_blank" rel="noopener noreferrer" class="hover:text-crimson transition-colors">Instagram ↗</a>
-      </div>
+      <!-- Password Recovery Update Form -->
+      <form id="auth-form-recovery" onsubmit="handlePasswordUpdate(event)" class="hidden space-y-4">
+        <div>
+          <label for="recovery-password" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">New Password</label>
+          <input id="recovery-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 font-mono text-xs">
+        </div>
+        <button type="submit" class="se-btn w-full py-3 font-mono text-xs uppercase tracking-widest font-bold">
+          Update Password ↗
+        </button>
+      </form>
     </div>
-  </footer>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN APPLICATION SHELL (VISIBLE ONLY AFTER LOGIN)                         -->
+  <!-- ========================================================================= -->
+  <div id="app-shell" class="hidden bg-void text-crimson">
+
+    <!-- 1. TOP NAVIGATION -->
+    <header class="fixed top-0 z-50 w-full bg-void border-b border-crimson">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#hero-track" class="inline-flex items-center gap-3">
+          <img src="assets/images/social_euphoria_logo.png" alt="Social Euphoria" class="w-8 h-8 rounded-full border border-crimson object-cover">
+          <span class="font-display text-2xl tracking-wide uppercase leading-none text-crimson">
+            SOCIAL EUPHORIA
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 font-mono text-[11px] uppercase tracking-widest font-bold text-crimson">
+          <a href="#hero-track" class="nav-item"><span>01 Home</span></a>
+          <a href="#about" class="nav-item"><span>02 About Us</span></a>
+          <a href="#whats-on" class="nav-item"><span>03 What's On</span></a>
+          <a href="#vault" class="nav-item"><span>04 Gallery</span></a>
+          <a href="#status" class="nav-item"><span>05 Contact Us</span></a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="openAdminModal()" class="se-admin-only hidden se-btn px-3 py-2 font-mono text-[10px] uppercase tracking-wider font-bold">
+            Admin
+          </button>
+          <button onclick="openInviteModal()" class="se-btn inline-flex items-center gap-1.5 px-4 py-2 font-mono text-[11px] uppercase tracking-wider font-bold">
+            <span>Book Your Passes</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="handleAuthLogout()" class="hidden sm:inline-flex se-btn px-3 py-2 font-mono text-[10px] uppercase tracking-wider font-bold">
+            Logout
+          </button>
+          <button onclick="toggleMobileNav()" class="lg:hidden se-btn p-2" aria-label="Toggle navigation">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="hidden lg:hidden border-t border-crimson bg-void px-6 py-5 flex flex-col gap-3.5 font-mono text-xs uppercase tracking-widest font-bold text-crimson">
+        <a href="#hero-track" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">01 Home</a>
+        <a href="#about" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">02 About Us</a>
+        <a href="#whats-on" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">03 What's On</a>
+        <a href="#vault" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">04 Gallery</a>
+        <a href="#status" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">05 Contact Us</a>
+        <button onclick="toggleMobileNav(); openAdminModal();" class="se-admin-only hidden se-btn w-full py-3 text-center">Admin Panel</button>
+        <button onclick="toggleMobileNav(); openInviteModal();" class="se-btn w-full py-3 text-center">Book Your Passes ↗</button>
+        <button onclick="toggleMobileNav(); handleAuthLogout();" class="se-btn w-full py-3 text-center">Logout</button>
+      </div>
+    </header>
+
+    <main class="relative bg-void">
+
+      <!-- 2. HERO SECTION (MATTE BLACK, NO VIDEO, NO SCROLLER, ONLY BOOK YOUR PASSES) -->
+      <section id="hero-track" class="relative bg-void" style="height: 185vh;">
+        <div id="hero-sticky" class="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 pt-16 bg-void" style="perspective: 1200px;">
+          <div class="relative z-10 text-center flex flex-col items-center" style="transform-style: preserve-3d;">
+            <h1 class="font-display text-[clamp(4.2rem,15vw,13rem)] leading-[0.86] tracking-[-0.02em] uppercase select-none text-crimson">
+              <span id="hero-word-social" class="block will-change-transform">SOCIAL</span>
+              <span id="hero-word-euphoria" class="block will-change-transform">EUPHORIA</span>
+            </h1>
+            <p id="hero-tagline" class="font-body text-sm sm:text-lg text-crimson max-w-xl mt-6 font-medium">
+              Curating hell to have fun. Secret mountain villas, industrial bunkers, and zero phone flashes on the dancefloor.
+            </p>
+            <div id="hero-cta-row" class="mt-8 flex items-center justify-center">
+              <button onclick="openInviteModal()" class="se-btn px-8 py-3.5 font-mono text-xs uppercase tracking-widest font-bold">
+                Book Your Passes ↗
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ABOUT SOCIAL EUPHORIA -->
+      <section id="about" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-t border-crimson bg-void">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative aspect-[3/4] overflow-hidden border border-crimson bg-surface">
+              <img src="assets/images/abhay_rawat_card.jpg" alt="Social Euphoria Dehradun Collective" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="lg:col-span-7 space-y-6">
+            <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-[0.95] text-crimson">
+              ABOUT SOCIAL EUPHORIA
+            </h2>
+            <p class="font-body text-base sm:text-lg text-crimson leading-relaxed">
+              Social Euphoria is a Dehradun-based event and nightlife collective creating experiences beyond the ordinary. From exclusive rooftop parties and immersive music experiences to themed celebrations and curated social gatherings, we bring people together through events that make every occasion memorable.
+            </p>
+            <p class="font-body text-sm sm:text-base text-crimson leading-relaxed">
+              Rooted in the culture of Dehradun, we are here to create a space for music, creativity, community and nightlife. Whether you’re looking for the best parties in Dehradun, exciting weekend plans or unique social experiences, Social Euphoria brings the city’s evolving event scene to life.
+            </p>
+            <div class="p-5 bg-surface border border-crimson">
+              <p class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-crimson">
+                We don’t just organise events. We create moments worth showing up for.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WHAT'S ON (ALL 8 OFFICIAL EVENTS) -->
+      <section id="whats-on" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-t border-crimson bg-void">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-crimson pb-6">
+          <div>
+            <h2 class="font-display text-5xl sm:text-7xl md:text-8xl uppercase tracking-tight leading-none text-crimson">
+              WHAT'S ON
+            </h2>
+            <p class="font-body text-sm sm:text-base text-crimson mt-3">
+              Every event has a story. These are some of ours.
+            </p>
+          </div>
+          <a href="archive.html" class="se-btn inline-flex items-center gap-2 px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider">
+            <span>Open Full Archive</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <!-- Filter Bar -->
+        <div id="editions-filter-bar" class="flex flex-wrap items-center gap-2.5 mb-10 font-mono text-[11px] font-bold uppercase tracking-wider">
+          <button onclick="filterEditions('all', this)" class="edition-filter-btn se-btn is-active px-4 py-2">All Events (08)</button>
+          <button onclick="filterEditions('night', this)" class="edition-filter-btn se-btn px-4 py-2">Nightlife &amp; Festivals</button>
+          <button onclick="filterEditions('day', this)" class="edition-filter-btn se-btn px-4 py-2">Poolside &amp; Sundowners</button>
+          <button onclick="filterEditions('themed', this)" class="edition-filter-btn se-btn px-4 py-2">Themed &amp; Adrenaline</button>
+        </div>
+
+        <!-- 8 Event Cards -->
+        <div id="editions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="day" onclick="openEventDetail('whitelotus')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/white_lotus.jpg" alt="The White Lotus" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Pool Party · White Theme</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">The White Lotus</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">An all-white affair, with nothing but summer energy.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Sun-soaked afternoons, poolside music, summer aesthetics and an unforgettable Dehradun crowd.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="themed" onclick="openEventDetail('tomatina')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/h2oli_real_2.jpg" alt="Tomatina" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Festival · Themed Party</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">Tomatina</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">Things got messy. And that was exactly the point.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Inspired by Spain’s La Tomatina — music, madness, throwing tomatoes and unapologetic chaos.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="night" onclick="openEventDetail('holi')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/h2oli_festival.jpg" alt="Holi" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Holi · Music Festival</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">Holi</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">More colours. More music. More madness.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Vibrant colours, dancing and high-energy celebrations with the signature Social Euphoria twist.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="day" onclick="openEventDetail('sunset')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/sunset_soiree.jpg" alt="Sunset Soirée" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Sundowner · Lifestyle</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">Sunset Soirée</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">Golden skies. Good music. Even better company.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Dehradun’s sundowner culture at its best — golden-hour views, curated music, and effortless vibes.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="themed" onclick="openEventDetail('sleepover')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/cameraroll_2.jpg" alt="Sleepover" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Pajama Party · Themed</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">Sleepover</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">Pyjamas on. Inhibitions off.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Cosy aesthetics, playful energy, music, and unexpected moments that felt like the ultimate sleepover.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="night" onclick="openEventDetail('sincity')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/afterdark_real_1.jpg" alt="Sin City" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Christmas · Luxury</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">Sin City</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">A little festive. A little forbidden. Entirely unforgettable.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">A sophisticated twist to Christmas in Dehradun — elegant aesthetics, festive glamour, and elevated flair.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="night" onclick="openEventDetail('afterdark')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/after_dark.jpg" alt="After Dark" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Halloween · Nightlife</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">After Dark</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">When the sun goes down, the real stories begin.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Immersive Halloween nightlife in Dehradun — costumes alive, darker atmosphere, after-hours energy.</p>
+            </div>
+          </article>
+
+          <article class="se-edition-card p-3.5 cursor-pointer" data-category="themed" onclick="openEventDetail('speeddrift')">
+            <div class="relative aspect-[3/4] w-full overflow-hidden bg-void border border-crimson mb-3.5">
+              <img src="assets/images/gallery_1.jpg" alt="Speed Drift" class="w-full h-full object-cover">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 bg-void border border-crimson font-mono text-[9px] font-bold uppercase text-crimson">Automotive · Adrenaline</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display text-2xl uppercase text-crimson">Speed Drift</h3>
+              <p class="font-mono text-[10px] uppercase text-crimson">Built for the thrill. Driven by adrenaline.</p>
+              <p class="font-body text-xs text-crimson line-clamp-2">Celebrating speed, automotive culture, high-performance machines, and motorsport adrenaline in Dehradun.</p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 5. GATE & VALLEY PROTOCOL -->
+      <section id="sanctuary" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 border-t border-crimson bg-surface">
+        <div class="max-w-7xl mx-auto">
+          <div class="mb-12 border-b border-crimson pb-6">
+            <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-none text-crimson">
+              GATE &amp; VALLEY PROTOCOL
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="p-6 bg-void border border-crimson space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold uppercase">01</span>
+                <i data-lucide="clock" class="w-4 h-4 text-crimson"></i>
+              </div>
+              <h3 class="font-display text-2xl uppercase text-crimson">21:00 Gate Lock</h3>
+              <p class="font-body text-xs text-crimson leading-relaxed">Doors seal at 21:00 IST sharp. No late-entry exceptions, even with an issued pass, keeping the room locked before peak energy.</p>
+            </div>
+            <div class="p-6 bg-void border border-crimson space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold uppercase">02</span>
+                <i data-lucide="map-pin" class="w-4 h-4 text-crimson"></i>
+              </div>
+              <h3 class="font-display text-2xl uppercase text-crimson">Pin Drop T-4H</h3>
+              <p class="font-body text-xs text-crimson leading-relaxed">Exact Mussoorie Road estate or bunker pins unlock in your Passbook &amp; WhatsApp 4 hours prior to doors.</p>
+            </div>
+            <div class="p-6 bg-void border border-crimson space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold uppercase">03</span>
+                <i data-lucide="eye-off" class="w-4 h-4 text-crimson"></i>
+              </div>
+              <h3 class="font-display text-2xl uppercase text-crimson">No Phone Flash</h3>
+              <p class="font-body text-xs text-crimson leading-relaxed">Phone cameras are sticker-sealed at Gate 01. Our 35mm film crew documents the night and drops the Vault 48h later.</p>
+            </div>
+            <div class="p-6 bg-void border border-crimson space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold uppercase">04</span>
+                <i data-lucide="mountain" class="w-4 h-4 text-crimson"></i>
+              </div>
+              <h3 class="font-display text-2xl uppercase text-crimson">Valley Shuttles</h3>
+              <p class="font-body text-xs text-crimson leading-relaxed">Mussoorie Road hairpins drop 4–6°C after midnight. Bring a layer; valet &amp; shuttles run continuously from Rajpur Road.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PASSBOOK TERMINAL (REAL LOGGED-IN USER STATUS) -->
+      <section id="status" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 border-t border-crimson bg-void">
+        <div class="max-w-3xl mx-auto">
+          <div class="text-center mb-10 space-y-3">
+            <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight text-crimson leading-none">
+              CHECK YOUR STATUS
+            </h2>
+            <p class="font-body text-sm sm:text-base text-crimson">
+              Signed in as <span id="nav-user-email" class="font-mono font-bold"></span>. Track your real pass requests and download your QR pass once approved.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button onclick="openInviteModal()" class="se-btn px-5 py-2.5 font-mono text-xs uppercase tracking-widest font-bold">
+                Request Guest Pass ↗
+              </button>
+              <button onclick="window.SEAuth && window.SEAuth.reloadPasses()" class="se-btn px-5 py-2.5 font-mono text-xs uppercase tracking-widest font-bold">
+                Refresh Status
+              </button>
+            </div>
+          </div>
+
+          <div id="passbook-list" class="space-y-6">
+            <div class="p-8 bg-surface border border-crimson text-center font-mono text-xs uppercase">
+              Loading your passbook...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. THE 35MM VAULT (GALLERY) -->
+      <section id="vault" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-t border-crimson bg-void">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-crimson pb-6">
+          <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight text-crimson leading-none">
+            THE 35MM VAULT
+          </h2>
+          <p class="font-body text-sm sm:text-base text-crimson max-w-md">
+            Disposable flash frames from hidden mountain villas, pool takeovers, and late nights across the Doon Valley.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-6 font-mono text-[10px] font-bold uppercase tracking-wider">
+          <button onclick="filterVaultRolls('all', this)" class="vault-filter-btn se-btn is-active px-3.5 py-1.5">All Rolls (06)</button>
+          <button onclick="filterVaultRolls('night', this)" class="vault-filter-btn se-btn px-3.5 py-1.5">Night</button>
+          <button onclick="filterVaultRolls('day', this)" class="vault-filter-btn se-btn px-3.5 py-1.5">Day</button>
+          <button onclick="filterVaultRolls('flash', this)" class="vault-filter-btn se-btn px-3.5 py-1.5">35mm Flash</button>
+        </div>
+
+        <div class="relative border border-crimson bg-surface p-4 sm:p-6 overflow-hidden">
+          <div class="film-sprockets w-full mb-4"></div>
+          <div id="vault-film-track" class="grid grid-cols-2 md:flex md:flex-nowrap gap-4 sm:gap-6 will-change-transform">
+            <div class="vault-frame md:w-[290px] md:flex-shrink-0 relative overflow-hidden border border-crimson aspect-[4/5] bg-void cursor-pointer" data-roll="night" data-caption="ROLL #01 · DOON VALLEY" onclick="openLightboxByIndex(0)">
+              <img src="assets/images/cameraroll_1.jpg" alt="Vault 1" class="w-full h-full object-cover">
+            </div>
+            <div class="vault-frame md:w-[290px] md:flex-shrink-0 relative overflow-hidden border border-crimson aspect-[4/5] bg-void cursor-pointer" data-roll="night" data-caption="ROLL #02 · AFTER DARK" onclick="openLightboxByIndex(1)">
+              <img src="assets/images/afterdark_real_3.jpg" alt="Vault 2" class="w-full h-full object-cover">
+            </div>
+            <div class="vault-frame md:w-[290px] md:flex-shrink-0 relative overflow-hidden border border-crimson aspect-[4/5] bg-void cursor-pointer" data-roll="day" data-caption="ROLL #03 · SUNSET SOIRÉE" onclick="openLightboxByIndex(2)">
+              <img src="assets/images/sunset_real_3.jpg" alt="Vault 3" class="w-full h-full object-cover">
+            </div>
+            <div class="vault-frame md:w-[290px] md:flex-shrink-0 relative overflow-hidden border border-crimson aspect-[4/5] bg-void cursor-pointer" data-roll="day" data-caption="ROLL #04 · HOLI" onclick="openLightboxByIndex(3)">
+              <img src="assets/images/h2oli_real_3.jpg" alt="Vault 4" class="w-full h-full object-cover">
+            </div>
+            <div class="vault-frame md:w-[290px] md:flex-shrink-0 relative overflow-hidden border border-crimson aspect-[4/5] bg-void cursor-pointer" data-roll="flash" data-caption="ROLL #05 · 35MM FLASH" onclick="openLightboxByIndex(4)">
+              <img src="assets/images/cameraroll_3.jpg" alt="Vault 5" class="w-full h-full object-cover">
+            </div>
+            <div class="vault-frame md:w-[290px] md:flex-shrink-0 relative overflow-hidden border border-crimson aspect-[4/5] bg-void cursor-pointer" data-roll="flash" data-caption="ROLL #06 · SPEED DRIFT" onclick="openLightboxByIndex(5)">
+              <img src="assets/images/gallery_1.jpg" alt="Vault 6" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="film-sprockets w-full mt-4"></div>
+        </div>
+      </section>
+
+      <!-- 8. MATTER.JS BACKSTAGE PASS DROP -->
+      <section id="physics-playground" class="relative z-20 py-20 px-4 sm:px-8 max-w-7xl mx-auto border-t border-crimson bg-void">
+        <div class="bg-surface border border-crimson overflow-hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5 border-b border-crimson bg-void">
+            <h2 class="font-display text-3xl sm:text-5xl uppercase tracking-tight text-crimson leading-none">
+              BACKSTAGE PASS DROP
+            </h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="zero-g-btn" onclick="toggleZeroGravity()" class="se-btn px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+                <span id="zero-g-label">ZERO-G: OFF</span>
+              </button>
+              <button onclick="resetPhysicsPlayground()" class="se-btn px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+                RESET
+              </button>
+              <button onclick="spawnMorePhysicsPasses()" class="se-btn inline-flex items-center gap-2 px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+                <span>DROP PASSES</span>
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div id="matter-stage" class="relative w-full h-[360px] sm:h-[420px] bg-void overflow-hidden cursor-grab active:cursor-grabbing">
+            <canvas id="matter-canvas" class="block w-full h-full"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-crimson bg-void px-6 sm:px-12 py-14">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div>
+          <span class="font-display text-3xl uppercase tracking-wide text-crimson">SOCIAL EUPHORIA</span>
+          <p class="font-mono text-[11px] text-crimson mt-1">© 2026 SOCIAL EUPHORIA · DEHRADUN, UTTARAKHAND</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 font-mono text-xs uppercase tracking-widest font-bold text-crimson">
+          <a href="#about">About Us</a>
+          <a href="#whats-on">What's On</a>
+          <a href="archive.html">Archive</a>
+          <a href="#vault">Gallery</a>
+          <a href="#status">Contact Us</a>
+          <a href="https://instagram.com/socialeuphoriaa" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
 
   <!-- ========================================================================= -->
   <!-- EDITION DETAIL MODAL                                                      -->
   <!-- ========================================================================= -->
-  <div id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalEventTitle" class="fixed inset-0 z-[100] bg-black/85 backdrop-blur-lg hidden items-center justify-center p-4 sm:p-8 overflow-y-auto" onclick="if(event.target===this)closeEventDetail()">
-    <div id="eventDetailCard" class="relative w-full max-w-4xl bg-carbon text-bone rounded-2xl border border-crimson/50 shadow-2xl overflow-hidden my-auto p-6 sm:p-10">
+  <div id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalEventTitle" class="fixed inset-0 z-[100] bg-void/95 hidden items-center justify-center p-4 sm:p-8 overflow-y-auto" onclick="if(event.target===this)closeEventDetail()">
+    <div id="eventDetailCard" class="relative w-full max-w-4xl bg-surface text-crimson border border-crimson overflow-hidden my-auto p-6 sm:p-10">
       <div class="flex items-center justify-between mb-6">
-        <button onclick="closeEventDetail()" class="font-mono text-xs font-bold uppercase tracking-wider text-silver hover:text-white cursor-pointer">[ ← BACK ]</button>
-        <span id="modalEventStateBadge" class="px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest bg-crimson text-white">UPCOMING</span>
+        <button onclick="closeEventDetail()" class="se-btn px-3 py-1.5 font-mono text-xs font-bold uppercase">[ ← BACK ]</button>
+        <span id="modalEventStateBadge" class="px-3 py-1 border border-crimson font-mono text-[10px] font-bold uppercase tracking-widest text-crimson">EDITION</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        <div class="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-white/15 bg-black">
+        <div class="relative aspect-[3/4] w-full overflow-hidden border border-crimson bg-void">
           <img id="modalEventPoster" src="assets/images/after_dark.jpg" alt="Edition Poster" class="w-full h-full object-cover">
         </div>
         <div class="space-y-5">
           <div>
-            <span id="modalEventTag" class="px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-white/10 text-gold inline-block mb-3">INVITE ONLY</span>
-            <h2 id="modalEventTitle" class="font-display text-4xl sm:text-5xl uppercase tracking-tight leading-none text-bone">Sin City Nocturne</h2>
+            <span id="modalEventTag" class="px-3 py-1 border border-crimson font-mono text-[10px] font-bold uppercase tracking-wider inline-block mb-3"></span>
+            <h2 id="modalEventTitle" class="font-display text-4xl sm:text-5xl uppercase tracking-tight leading-none text-crimson"></h2>
           </div>
-          <div class="space-y-3 font-mono text-xs bg-void/80 p-4 rounded-xl border border-white/10">
+          <div class="space-y-3 font-mono text-xs bg-void p-4 border border-crimson">
             <div class="flex items-start gap-3"><i data-lucide="calendar" class="w-4 h-4 text-crimson flex-shrink-0"></i><span id="modalEventDate"></span></div>
             <div class="flex items-start gap-3"><i data-lucide="map-pin" class="w-4 h-4 text-crimson flex-shrink-0"></i><span id="modalEventVenue"></span></div>
             <div class="flex items-start gap-3"><i data-lucide="volume-2" class="w-4 h-4 text-crimson flex-shrink-0"></i><span id="modalEventSound"></span></div>
-            <div class="flex items-start gap-3"><i data-lucide="shirt" class="w-4 h-4 text-gold flex-shrink-0"></i><span id="modalEventDress"></span></div>
-            <div class="flex items-start gap-3"><i data-lucide="lock" class="w-4 h-4 text-gold flex-shrink-0"></i><span id="modalEventGate"></span></div>
+            <div class="flex items-start gap-3"><i data-lucide="shirt" class="w-4 h-4 text-crimson flex-shrink-0"></i><span id="modalEventDress"></span></div>
+            <div class="flex items-start gap-3"><i data-lucide="lock" class="w-4 h-4 text-crimson flex-shrink-0"></i><span id="modalEventGate"></span></div>
           </div>
-          <p id="modalEventDesc" class="font-body text-xs sm:text-sm text-silver leading-relaxed"></p>
-          <button id="modalInviteBtn" onclick="requestInviteForCurrentEdition()" class="w-full py-4 rounded-xl bg-crimson hover:bg-white hover:text-void text-white font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer">
-            <span id="modalInviteBtnText">Request Invite for This Edition</span> ↗
+          <p id="modalEventDesc" class="font-body text-xs sm:text-sm text-crimson leading-relaxed"></p>
+          <button id="modalInviteBtn" onclick="requestInviteForCurrentEdition()" class="se-btn w-full py-4 font-mono text-xs uppercase tracking-widest font-bold">
+            <span id="modalInviteBtnText">Book Your Passes</span> ↗
           </button>
         </div>
       </div>
@@ -899,41 +561,40 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- REQUEST INVITE MODAL                                                      -->
+  <!-- REQUEST GUEST PASS MODAL                                                  -->
   <!-- ========================================================================= -->
-  <div id="inviteModal" role="dialog" aria-modal="true" aria-label="Request Guest Pass" class="fixed inset-0 z-[110] bg-black/85 backdrop-blur-lg hidden items-center justify-center p-4 sm:p-6 overflow-y-auto" onclick="if(event.target===this)closeInviteModal()">
-    <div class="relative w-full max-w-lg bg-carbon text-bone rounded-2xl border border-white/15 shadow-2xl p-6 sm:p-8 my-auto">
-      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-crimson font-bold block">INVITE-ONLY PROTOCOL</span>
-          <h3 class="font-display text-3xl uppercase tracking-tight text-bone">REQUEST GUEST PASS</h3>
-        </div>
-        <button onclick="closeInviteModal()" aria-label="Close invite modal" class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center hover:bg-crimson hover:border-crimson transition-colors cursor-pointer">✕</button>
+  <div id="inviteModal" role="dialog" aria-modal="true" aria-label="Request Guest Pass" class="fixed inset-0 z-[110] bg-void/95 hidden items-center justify-center p-4 sm:p-6 overflow-y-auto" onclick="if(event.target===this)closeInviteModal()">
+    <div class="relative w-full max-w-lg bg-surface text-crimson border border-crimson p-6 sm:p-8 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-crimson mb-6">
+        <h3 class="font-display text-3xl uppercase tracking-tight text-crimson">REQUEST GUEST PASS</h3>
+        <button onclick="closeInviteModal()" aria-label="Close invite modal" class="se-btn w-8 h-8 flex items-center justify-center font-mono text-xs">✕</button>
       </div>
+
+      <div id="invite-error-msg" class="hidden mb-4 p-3 border border-crimson bg-void font-mono text-xs text-crimson"></div>
 
       <form id="inviteRequestForm" onsubmit="handleInviteSubmit(event)" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="guestName" class="block font-mono text-[10px] uppercase tracking-widest font-bold text-silver mb-1">FULL LEGAL NAME</label>
-            <input type="text" id="guestName" required placeholder="Aryan Sharma" class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-void font-mono text-xs text-bone focus:border-crimson">
+            <label for="guestName" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Full Legal Name</label>
+            <input type="text" id="guestName" required placeholder="Your Name" class="w-full px-3.5 py-2.5 font-mono text-xs">
           </div>
           <div>
-            <label for="guestInsta" class="block font-mono text-[10px] uppercase tracking-widest font-bold text-silver mb-1">INSTAGRAM (@)</label>
-            <input type="text" id="guestInsta" required placeholder="@aryansharma" class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-void font-mono text-xs text-bone focus:border-crimson">
+            <label for="guestInsta" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Instagram (@)</label>
+            <input type="text" id="guestInsta" required placeholder="@handle" class="w-full px-3.5 py-2.5 font-mono text-xs">
           </div>
         </div>
         <div>
-          <label for="guestEmail" class="block font-mono text-[10px] uppercase tracking-widest font-bold text-silver mb-1">EMAIL ADDRESS</label>
-          <input type="email" id="guestEmail" required placeholder="aryan@doon.in" class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-void font-mono text-xs text-bone focus:border-crimson">
+          <label for="guestEmail" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Email Address</label>
+          <input type="email" id="guestEmail" required placeholder="you@domain.com" class="w-full px-3.5 py-2.5 font-mono text-xs">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="guestPhone" class="block font-mono text-[10px] uppercase tracking-widest font-bold text-silver mb-1">PHONE (WHATSAPP)</label>
-            <input type="tel" id="guestPhone" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-void font-mono text-xs text-bone focus:border-crimson">
+            <label for="guestPhone" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Phone (WhatsApp)</label>
+            <input type="tel" id="guestPhone" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 font-mono text-xs">
           </div>
           <div>
-            <label for="guestCity" class="block font-mono text-[10px] uppercase tracking-widest font-bold text-silver mb-1">TARGET CITY</label>
-            <select id="guestCity" class="w-full px-3 py-2.5 rounded-lg border border-white/15 bg-void font-mono text-xs text-bone focus:border-crimson">
+            <label for="guestCity" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Target City</label>
+            <select id="guestCity" class="w-full px-3 py-2.5 font-mono text-xs">
               <option value="Dehradun">Dehradun</option>
               <option value="Mussoorie">Mussoorie</option>
               <option value="Rishikesh">Rishikesh</option>
@@ -941,8 +602,8 @@
           </div>
         </div>
         <div>
-          <label for="guestEdition" class="block font-mono text-[10px] uppercase tracking-widest font-bold text-silver mb-1">DESIRED EDITION</label>
-          <select id="guestEdition" class="w-full px-3 py-2.5 rounded-lg border border-white/15 bg-void font-mono text-xs text-bone focus:border-crimson">
+          <label for="guestEdition" class="block font-mono text-[10px] uppercase tracking-widest font-bold mb-1">Desired Edition</label>
+          <select id="guestEdition" class="w-full px-3 py-2.5 font-mono text-xs">
             <option value="Sin City">Sin City · Christmas Luxury</option>
             <option value="The White Lotus">The White Lotus · All-White Pool Party</option>
             <option value="Tomatina">Tomatina · Festival Edition</option>
@@ -953,28 +614,45 @@
             <option value="Speed Drift">Speed Drift · Automotive Experience</option>
           </select>
         </div>
-        <button type="submit" class="w-full py-4 rounded-xl bg-crimson hover:bg-white hover:text-void text-white font-mono text-xs uppercase tracking-widest font-bold transition-all mt-2 cursor-pointer">
-          Submit Dossier for Committee Review →
+        <button id="inviteSubmitBtn" type="submit" class="se-btn w-full py-4 font-mono text-xs uppercase tracking-widest font-bold mt-2">
+          Submit Request →
         </button>
       </form>
 
       <div id="passSuccessView" class="hidden text-center space-y-4 pt-2">
-        <div class="w-12 h-12 rounded-full bg-gold/20 border border-gold text-gold flex items-center justify-center mx-auto text-lg font-mono font-bold">⏳</div>
-        <h4 class="font-display text-3xl uppercase tracking-tight text-bone">DOSSIER LOGGED // IN QUEUE</h4>
-        <p class="font-body text-xs text-silver max-w-sm mx-auto">
-          Your application is saved locally for committee vetting. Track your dossier code in the Passbook Terminal.
+        <h4 class="font-display text-3xl uppercase tracking-tight text-crimson">REQUEST RECEIVED</h4>
+        <p class="font-body text-xs text-crimson max-w-sm mx-auto">
+          Your guest pass request has been saved and a confirmation email has been sent. Track live approval status in the Passbook section.
         </p>
-        <div class="p-4 bg-void rounded-xl border border-white/15 text-left font-mono text-xs space-y-2">
-          <div class="flex justify-between border-b border-white/10 pb-2">
-            <span id="issuedDossierCode" class="text-gold font-bold">SE-2026-00000</span>
-            <span class="text-gold font-bold">STATUS: QUEUED</span>
+        <div class="p-4 bg-void border border-crimson text-left font-mono text-xs space-y-2">
+          <div class="flex justify-between border-b border-crimson pb-2">
+            <span id="issuedDossierCode" class="font-bold">SE-2026-00000</span>
+            <span class="font-bold uppercase">Received</span>
           </div>
-          <p><span class="text-silver">APPLICANT:</span> <span id="issuedName" class="text-bone font-bold"></span></p>
-          <p><span class="text-silver">EDITION:</span> <span id="issuedEdition" class="text-gold"></span></p>
+          <p>NAME: <span id="issuedName" class="font-bold"></span></p>
+          <p>EDITION: <span id="issuedEdition"></span></p>
         </div>
-        <button type="button" onclick="jumpToSubmittedDossier()" class="w-full py-3.5 rounded-xl bg-crimson hover:bg-white hover:text-void text-white font-mono text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer">
-          Inspect in Passbook Terminal →
+        <button type="button" onclick="closeInviteModal(); document.getElementById('status')?.scrollIntoView({behavior:'smooth'});" class="se-btn w-full py-3.5 font-mono text-xs uppercase tracking-widest font-bold">
+          View in Passbook →
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- ADMIN APPROVAL MODAL (VISIBLE ONLY TO ADMIN_EMAIL)                        -->
+  <!-- ========================================================================= -->
+  <div id="adminModal" role="dialog" aria-modal="true" aria-label="Admin Pass Approvals" class="fixed inset-0 z-[115] bg-void/95 hidden items-center justify-center p-4 sm:p-6 overflow-y-auto" onclick="if(event.target===this)closeAdminModal()">
+    <div class="relative w-full max-w-4xl bg-surface text-crimson border border-crimson p-6 sm:p-8 my-auto max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-crimson mb-6">
+        <h3 class="font-display text-3xl uppercase text-crimson">ADMIN — PASS REQUESTS</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="loadAdminRequests()" class="se-btn px-3 py-1.5 font-mono text-[10px] uppercase font-bold">Refresh</button>
+          <button onclick="closeAdminModal()" aria-label="Close admin panel" class="se-btn w-8 h-8 flex items-center justify-center font-mono text-xs">✕</button>
+        </div>
+      </div>
+      <div id="admin-requests-list" class="space-y-4 font-mono text-xs">
+        <p>Loading requests...</p>
       </div>
     </div>
   </div>
@@ -982,223 +660,168 @@
   <!-- ========================================================================= -->
   <!-- 35MM VAULT LIGHTBOX MODAL                                                 -->
   <!-- ========================================================================= -->
-  <div id="lightboxModal" role="dialog" aria-modal="true" aria-label="35mm Vault Lightbox" class="fixed inset-0 z-[120] bg-black/95 hidden flex-col items-center justify-center p-4 sm:p-8" onclick="if(event.target===this)closeLightbox()">
-    <button onclick="closeLightbox()" aria-label="Close lightbox" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full border border-white/25 bg-black/60 text-white hover:bg-crimson font-mono text-sm flex items-center justify-center cursor-pointer z-10">✕</button>
+  <div id="lightboxModal" role="dialog" aria-modal="true" aria-label="35mm Vault Lightbox" class="fixed inset-0 z-[120] bg-void hidden flex-col items-center justify-center p-4 sm:p-8" onclick="if(event.target===this)closeLightbox()">
+    <button onclick="closeLightbox()" aria-label="Close lightbox" class="se-btn absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 font-mono text-sm flex items-center justify-center z-10">✕</button>
     <div class="relative flex items-center justify-center w-full max-w-5xl">
-      <button onclick="stepLightbox(-1)" aria-label="Previous photo" class="hidden sm:flex w-11 h-11 rounded-full border border-white/25 bg-black/60 text-white hover:bg-crimson font-mono text-lg items-center justify-center mr-4 cursor-pointer flex-shrink-0">←</button>
-      <img id="lightboxImg" src="assets/images/cameraroll_1.jpg" alt="35mm Vault Frame" class="max-w-full max-h-[78vh] object-contain rounded-lg border border-white/20 shadow-2xl select-none">
-      <button onclick="stepLightbox(1)" aria-label="Next photo" class="hidden sm:flex w-11 h-11 rounded-full border border-white/25 bg-black/60 text-white hover:bg-crimson font-mono text-lg items-center justify-center ml-4 cursor-pointer flex-shrink-0">→</button>
+      <button onclick="stepLightbox(-1)" aria-label="Previous photo" class="hidden sm:flex se-btn w-11 h-11 font-mono text-lg items-center justify-center mr-4 flex-shrink-0">←</button>
+      <img id="lightboxImg" src="assets/images/cameraroll_1.jpg" alt="35mm Vault Frame" class="max-w-full max-h-[78vh] object-contain border border-crimson select-none">
+      <button onclick="stepLightbox(1)" aria-label="Next photo" class="hidden sm:flex se-btn w-11 h-11 font-mono text-lg items-center justify-center ml-4 flex-shrink-0">→</button>
     </div>
-    <div class="mt-4 flex items-center gap-4 font-mono text-[11px] uppercase tracking-widest text-white/80 bg-carbon px-4 py-2 rounded-full border border-white/15">
-      <span id="lightboxCaption" class="text-gold font-bold">EXP 01A // ROLL #01</span>
-      <span class="opacity-40">|</span>
-      <span class="hidden sm:inline">← / → TO NAVIGATE · ESC TO CLOSE</span>
+    <div class="mt-4 flex items-center gap-4 font-mono text-[11px] uppercase tracking-widest bg-surface px-4 py-2 border border-crimson text-crimson">
+      <span id="lightboxCaption" class="font-bold">ROLL #01</span>
       <div class="flex sm:hidden gap-3">
-        <button onclick="stepLightbox(-1)" class="text-gold font-bold">← PREV</button>
-        <button onclick="stepLightbox(1)" class="text-gold font-bold">NEXT →</button>
+        <button onclick="stepLightbox(-1)" class="font-bold">← PREV</button>
+        <button onclick="stepLightbox(1)" class="font-bold">NEXT →</button>
       </div>
     </div>
   </div>
 
+  <script src="js/auth.js"></script>
   <script>
     lucide.createIcons();
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let targetMouseX = 0, targetMouseY = 0;
-    let seScrollVelocity = 0;
-    let bassPulseEnergy = 0;
-
-    // 1. OBSIDIAN SPLIT-SHUTTER PRELOADER
-    (function initPreloader() {
-      const el = document.getElementById('se-preloader');
-      const val = document.getElementById('preloader-counter-val');
-      const bar = document.getElementById('preloader-bar');
-      document.documentElement.style.overflow = 'hidden';
-      const start = performance.now();
-      let p = 0, done = false;
-
-      function tick(now) {
-        const target = Math.min(1, (now - start) / 950);
-        p += (target - p) * 0.2;
-        if (target - p < 0.002) p = target;
-        const pct = Math.round(p * 100);
-        if (val) val.textContent = String(pct);
-        if (bar) bar.style.width = `${pct}%`;
-        if (el) el.setAttribute('aria-valuenow', String(pct));
-
-        if (p >= 1) {
-          if (!done) {
-            done = true;
-            gsap.to(el, {
-              clipPath: 'inset(50% 0% 50% 0%)',
-              opacity: 0,
-              duration: 0.55,
-              ease: 'power3.inOut',
-              onComplete: () => {
-                el.style.display = 'none';
-                document.documentElement.style.overflow = '';
-                gsap.from('#hero-word-social', { x: -50, opacity: 0, duration: 0.7, ease: 'power3.out' });
-                gsap.from('#hero-word-euphoria', { x: 50, opacity: 0, duration: 0.7, ease: 'power3.out' });
-              }
-            });
-          }
-        } else {
-          requestAnimationFrame(tick);
-        }
-      }
-      requestAnimationFrame(tick);
-    })();
-
-    // 2. LENIS + GSAP SCROLLTRIGGER
-    let lenis;
-    gsap.registerPlugin(ScrollTrigger);
-    try {
-      lenis = new Lenis({ duration: 1.2, smoothWheel: true, wheelMultiplier: 0.9 });
-      lenis.on('scroll', (e) => {
-        seScrollVelocity = e.velocity || 0;
-        ScrollTrigger.update();
-      });
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
-      document.documentElement.classList.add('lenis');
-    } catch (e) {}
+    let appInitialized = false;
 
     function toggleMobileNav() {
       document.getElementById('mobile-nav')?.classList.toggle('hidden');
     }
 
-    // 3. HERO SCROLL CHOREOGRAPHY (210vh PINNED 3D SPLIT + VIDEO ZOOM)
-    const heroTl = gsap.timeline({
-      scrollTrigger: { trigger: '#hero-track', start: 'top top', end: 'bottom bottom', scrub: 1, pin: '#hero-sticky', anticipatePin: 1 }
-    });
-    heroTl.to('#hero-scroll-cue', { opacity: 0, y: -15, duration: 0.15 }, 0);
-    heroTl.to('#hero-bg-video', { scale: 1.22, opacity: 0.25, duration: 0.8 }, 0.1);
-    heroTl.to('#hero-word-social', { x: '-18vw', rotateY: 16, opacity: 0.15, duration: 0.7, ease: 'power2.inOut' }, 0.15);
-    heroTl.to('#hero-word-euphoria', { x: '18vw', rotateY: -16, opacity: 0.15, duration: 0.7, ease: 'power2.inOut' }, 0.15);
-    heroTl.to('#hero-tagline, #hero-cta-row, #hero-eyebrow', { opacity: 0, y: -25, duration: 0.45 }, 0.2);
-
-    // 4. 3D EDITION CARDS: VIDEO-ON-HOVER + PERSPECTIVE TILT + SPECULAR GLARE + VELOCITY SKEW
-    document.querySelectorAll('.se-edition-card').forEach((card) => {
-      const glare = document.createElement('div');
-      glare.className = 'card-glare';
-      card.appendChild(glare);
-
-      const vid = card.querySelector('.edition-hover-video');
-      const vidSrc = card.getAttribute('data-video');
-
-      card.addEventListener('pointerenter', () => {
-        if (vid && vidSrc) {
-          if (!vid.src) { vid.src = vidSrc; }
-          vid.play().catch(() => {});
-        }
-        const pill = document.getElementById('se-hover-pill');
-        const pillTxt = document.getElementById('se-hover-pill-text');
-        if (pill && pillTxt) {
-          pillTxt.textContent = card.getAttribute('data-event-title') || 'EXPLORE EDITION';
-          pill.style.opacity = '1';
-        }
-        playTactileSfx('click');
-      });
-
-      card.addEventListener('pointerleave', () => {
-        if (vid) vid.pause();
-        const pill = document.getElementById('se-hover-pill');
-        if (pill) pill.style.opacity = '0';
-        card.style.transform = '';
-      });
-
-      card.addEventListener('mousemove', (e) => {
-        if (prefersReducedMotion) return;
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const rx = ((y - rect.height / 2) / (rect.height / 2)) * -6;
-        const ry = ((x - rect.width / 2) / (rect.width / 2)) * 6;
-        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.02,1.02,1.02)`;
-        card.style.setProperty('--glare-x', `${(x / rect.width) * 100}%`);
-        card.style.setProperty('--glare-y', `${(y / rect.height) * 100}%`);
-      });
-    });
-
-    window.filterEditions = function(category, btnEl) {
-      playTactileSfx('click');
-      document.querySelectorAll('.edition-filter-btn').forEach((b) => {
-        b.className = 'edition-filter-btn px-4 py-2 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-all cursor-pointer';
-      });
-      if (btnEl) {
-        btnEl.className = 'edition-filter-btn px-4 py-2 rounded-full border border-crimson bg-crimson text-white transition-all cursor-pointer';
+    // Initialize animations & Matter.js once user is authenticated and #app-shell is visible
+    window.onSocialEuphoriaUnlocked = function () {
+      lucide.createIcons();
+      if (appInitialized) {
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+        return;
       }
+      appInitialized = true;
+      initLenisAndScroll();
+      initEditionCards();
+      initVaultFilmstrip();
+      initMatterPlayground();
+    };
+
+    function initLenisAndScroll() {
+      gsap.registerPlugin(ScrollTrigger);
+      try {
+        const lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+        document.documentElement.classList.add('lenis');
+      } catch (e) {}
+
+      if (!prefersReducedMotion) {
+        gsap.from('#hero-word-social', { x: -45, opacity: 0, duration: 0.7, ease: 'power3.out' });
+        gsap.from('#hero-word-euphoria', { x: 45, opacity: 0, duration: 0.7, ease: 'power3.out' });
+
+        const heroTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '#hero-track',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 1,
+            pin: '#hero-sticky',
+            anticipatePin: 1
+          }
+        });
+        heroTl.to('#hero-word-social', { x: '-16vw', rotateY: 14, opacity: 0.18, duration: 0.7, ease: 'power2.inOut' }, 0.12);
+        heroTl.to('#hero-word-euphoria', { x: '16vw', rotateY: -14, opacity: 0.18, duration: 0.7, ease: 'power2.inOut' }, 0.12);
+        heroTl.to('#hero-tagline, #hero-cta-row', { opacity: 0, y: -20, duration: 0.4 }, 0.18);
+      }
+    }
+
+    function initEditionCards() {
+      document.querySelectorAll('.se-edition-card').forEach((card) => {
+        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        card.addEventListener('mousemove', (e) => {
+          if (prefersReducedMotion) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y - rect.height / 2) / (rect.height / 2)) * -5;
+          const ry = ((x - rect.width / 2) / (rect.width / 2)) * 5;
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        });
+      });
+    }
+
+    window.filterEditions = function (category, btnEl) {
+      document.querySelectorAll('.edition-filter-btn').forEach((b) => b.classList.remove('is-active'));
+      if (btnEl) btnEl.classList.add('is-active');
       document.querySelectorAll('#editions-grid article').forEach((card) => {
         const match = category === 'all' || card.getAttribute('data-category') === category;
         card.style.display = match ? '' : 'none';
-        if (match) gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+        if (match && !prefersReducedMotion) {
+          gsap.fromTo(card, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
+        }
       });
-      ScrollTrigger.refresh();
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
     };
 
-    // 5. EDITION DETAIL MODAL + PRE-SELECTED INVITE FLOW (ALL 8 OFFICIAL ARCHIVE EVENTS)
+    // Event Database (All 8 Official Events)
     const eventDatabase = {
       whitelotus: {
-        title: 'The White Lotus', tag: 'POOL PARTY · WHITE THEME', stateBadge: 'AN ALL-WHITE AFFAIR',
-        themeClass: 'border-white/50', selectValue: 'The White Lotus', ctaText: 'Book Passes for Next White Lotus',
+        title: 'The White Lotus', tag: 'Pool Party · White Theme', stateBadge: 'Pool Party',
+        selectValue: 'The White Lotus', ctaText: 'Book Passes for The White Lotus',
         poster: 'assets/images/white_lotus.jpg', date: 'Summer Season · Dehradun Poolside Estate',
         venue: 'Private Poolside Estate, Dehradun', sound: 'Poolside House · Summer Aesthetics · Curated Crowd',
-        dress: 'Dress Code: Strictly All-White Summer Attire', gate: 'Tagline: Nothing but summer energy.',
+        dress: 'Dress Code: Strictly All-White Summer Attire', gate: 'An all-white affair, with nothing but summer energy.',
         desc: 'The White Lotus was a one-of-a-kind white theme pool party in Dehradun, bringing together sun-soaked afternoons, poolside music, summer aesthetics and an unforgettable crowd. A celebration where the dress code was white, but the energy was anything but ordinary.'
       },
       tomatina: {
-        title: 'Tomatina', tag: 'FESTIVAL · THEMED PARTY', stateBadge: 'UNAPOLOGETIC CHAOS',
-        themeClass: 'border-crimson/70', selectValue: 'Tomatina', ctaText: 'Book Passes for Next Tomatina',
+        title: 'Tomatina', tag: 'Festival · Themed Party', stateBadge: 'Festival',
+        selectValue: 'Tomatina', ctaText: 'Book Passes for Tomatina',
         poster: 'assets/images/h2oli_real_2.jpg', date: 'Festival Edition · Dehradun Open Grounds',
         venue: 'Dehradun Festival Grounds', sound: 'High-Energy Festival Anthems · Live Percussion',
-        dress: 'Dress Code: Festival Wear (Prepare to Get Messy)', gate: 'Tagline: Things got messy. And that was exactly the point.',
+        dress: 'Dress Code: Festival Wear', gate: 'Things got messy. And that was exactly the point.',
         desc: 'Inspired by Spain’s famous La Tomatina tomato festival, Tomatina brought a completely different kind of party experience to Dehradun. From throwing tomatoes at each other to music, madness and unapologetic chaos, this was one festival-inspired event that nobody wanted to miss.'
       },
       holi: {
-        title: 'Holi 2.0', tag: 'HOLI CELEBRATION · MUSIC FESTIVAL', stateBadge: 'COLOURS · MUSIC · MADNESS',
-        themeClass: 'border-gold/70', selectValue: 'Holi 2.0', ctaText: 'Book Passes for Holi 2.0',
+        title: 'Holi 2.0', tag: 'Holi Celebration · Music Festival', stateBadge: 'Music Festival',
+        selectValue: 'Holi 2.0', ctaText: 'Book Passes for Holi 2.0',
         poster: 'assets/images/h2oli_festival.jpg', date: 'Spring Equinox · Dehradun',
         venue: 'Private Himalayan Estate, Dehradun', sound: 'Festival Bass · Live Dhol · High-Energy Dancefloor',
-        dress: 'Dress Code: White / Organic Gulal Ready', gate: 'Tagline: More colours. More music. More madness.',
+        dress: 'Dress Code: White / Organic Gulal Ready', gate: 'More colours. More music. More madness.',
         desc: 'Holi brought the festival of colours to life with an unforgettable Holi party in Dehradun. Packed with vibrant colours, music, dancing and high-energy celebrations, it was a fresh take on the traditional festival, with the signature Social Euphoria twist.'
       },
       sunset: {
-        title: 'Sunset Soirée', tag: 'SUNDOWNER · MUSIC & LIFESTYLE', stateBadge: 'GOLDEN-HOUR CULTURE',
-        themeClass: 'border-gold/50', selectValue: 'Sunset Soirée', ctaText: 'Book Passes for Sunset Soirée',
+        title: 'Sunset Soirée', tag: 'Sundowner · Music & Lifestyle', stateBadge: 'Sundowner',
+        selectValue: 'Sunset Soirée', ctaText: 'Book Passes for Sunset Soirée',
         poster: 'assets/images/sunset_soiree.jpg', date: 'Golden Hour · 5:00 PM IST',
         venue: 'Rooftop & Valley View Terrace, Dehradun', sound: 'Afro-House · Melodic Sundowner Grooves',
-        dress: 'Dress Code: Effortless Sundowner Chic', gate: 'Tagline: Golden skies. Good music. Even better company.',
+        dress: 'Dress Code: Effortless Sundowner Chic', gate: 'Golden skies. Good music. Even better company.',
         desc: 'Sunset Soirée was all about experiencing Dehradun’s sundowner culture at its best. An evening of golden-hour views, curated music, great company and effortless party vibes, bringing people together for a sunset celebration worth remembering.'
       },
       sleepover: {
-        title: 'Sleepover', tag: 'PAJAMA PARTY · THEMED EXPERIENCE', stateBadge: 'COSY & PLAYFUL',
-        themeClass: 'border-white/40', selectValue: 'Sleepover', ctaText: 'Book Passes for Sleepover',
+        title: 'Sleepover', tag: 'Pajama Party · Themed Experience', stateBadge: 'Themed',
+        selectValue: 'Sleepover', ctaText: 'Book Passes for Sleepover',
         poster: 'assets/images/cameraroll_2.jpg', date: 'Late Night Edition · Dehradun',
-        venue: 'Private Indoor Loft, Dehradun', sound: 'Playful House · Sing-Along Throwbacks · Late Grooves',
-        dress: 'Dress Code: Pyjamas On. Inhibitions Off.', gate: 'Tagline: Cosy aesthetics & unexpected moments.',
+        venue: 'Private Indoor Loft, Dehradun', sound: 'Playful House · Late Grooves',
+        dress: 'Dress Code: Pyjamas On. Inhibitions Off.', gate: 'Cosy aesthetics & unexpected moments.',
         desc: 'Who said the best parties require dressing up? Sleepover turned the classic pajama party into a whole new experience in Dehradun. Think cosy aesthetics, playful energy, music, unexpected moments and a night that felt like the ultimate sleepover, only better.'
       },
       sincity: {
-        title: 'Sin City', tag: 'CHRISTMAS · LUXURY CELEBRATION', stateBadge: 'FESTIVE GLAMOUR',
-        themeClass: 'border-crimson/70', selectValue: 'Sin City', ctaText: 'Book Passes for Sin City',
+        title: 'Sin City', tag: 'Christmas · Luxury Celebration', stateBadge: 'Luxury',
+        selectValue: 'Sin City', ctaText: 'Book Passes for Sin City',
         poster: 'assets/images/afterdark_real_1.jpg', date: 'Christmas Season · Dehradun',
         venue: 'Exclusive Luxury Venue, Dehradun', sound: 'Elevated Club Anthems · Deep House · Techno',
-        dress: 'Dress Code: Red & Black Luxury Eveningwear', gate: 'Tagline: A little festive. A little forbidden. Entirely unforgettable.',
+        dress: 'Dress Code: Red & Black Luxury Eveningwear', gate: 'A little festive. A little forbidden. Entirely unforgettable.',
         desc: 'Sin City brought a sophisticated twist to Christmas celebrations in Dehradun. An evening of elegant aesthetics, festive glamour, music and elevated party experiences, creating a classy Christmas celebration for those who like their festivities with a little extra flair.'
       },
       afterdark: {
-        title: 'After Dark', tag: 'HALLOWEEN · NIGHTLIFE', stateBadge: 'AFTER-HOURS ENERGY',
-        themeClass: 'border-crimson/70', selectValue: 'After Dark', ctaText: 'Book Passes for After Dark',
+        title: 'After Dark', tag: 'Halloween · Nightlife', stateBadge: 'Nightlife',
+        selectValue: 'After Dark', ctaText: 'Book Passes for After Dark',
         poster: 'assets/images/after_dark.jpg', date: 'Halloween Night · Dehradun',
-        venue: 'Secret After-Hours Space, Dehradun', sound: 'Dark Techno · 138 BPM · After-Hours',
-        dress: 'Dress Code: Halloween Costumes & Dark Aesthetics', gate: 'Tagline: When the sun goes down, the real stories begin.',
+        venue: 'Secret After-Hours Space, Dehradun', sound: 'Dark Techno · After-Hours',
+        dress: 'Dress Code: Halloween Costumes & Dark Aesthetics', gate: 'When the sun goes down, the real stories begin.',
         desc: 'After Dark brought Halloween nightlife to Dehradun with an immersive Halloween party filled with spooky aesthetics, creative experiences, music and after-hours energy. A night where costumes came alive, the atmosphere got darker and the celebrations went beyond the ordinary.'
       },
       speeddrift: {
-        title: 'Speed Drift', tag: 'AUTOMOTIVE · ADRENALINE EXPERIENCE', stateBadge: 'MOTORSPORT CULTURE',
-        themeClass: 'border-cyan/60', selectValue: 'Speed Drift', ctaText: 'Book Passes for Speed Drift',
+        title: 'Speed Drift', tag: 'Automotive · Adrenaline Experience', stateBadge: 'Automotive',
+        selectValue: 'Speed Drift', ctaText: 'Book Passes for Speed Drift',
         poster: 'assets/images/gallery_1.jpg', date: 'Day-to-Dusk Showcase · Dehradun',
-        venue: 'Dehradun Track & Gathering Arena', sound: 'High-Octane Bass · Motorsport & Pit Acoustics',
-        dress: 'Dress Code: Streetwear & Racing Aesthetic', gate: 'Tagline: Built for the thrill. Driven by adrenaline.',
+        venue: 'Dehradun Track & Gathering Arena', sound: 'High-Octane Bass · Motorsport Acoustics',
+        dress: 'Dress Code: Streetwear & Racing Aesthetic', gate: 'Built for the thrill. Driven by adrenaline.',
         desc: 'Speed Drift brought a different kind of excitement to Dehradun’s event scene, celebrating speed, automotive culture and adrenaline-fuelled experiences. An event for those who appreciate high-performance machines, thrilling action and the energy of motorsport culture.'
       }
     };
@@ -1208,8 +831,6 @@
       const d = eventDatabase[key];
       if (!d) return;
       activeEditionKey = key;
-      const card = document.getElementById('eventDetailCard');
-      if (card) card.className = `relative w-full max-w-4xl bg-carbon text-bone rounded-2xl border ${d.themeClass} shadow-2xl overflow-hidden my-auto p-6 sm:p-10`;
       document.getElementById('modalEventTitle').textContent = d.title;
       document.getElementById('modalEventTag').textContent = d.tag;
       document.getElementById('modalEventStateBadge').textContent = d.stateBadge;
@@ -1223,7 +844,6 @@
       document.getElementById('modalInviteBtnText').textContent = d.ctaText;
       const modal = document.getElementById('eventDetailModal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
-      playTactileSfx('thud');
     }
     function closeEventDetail() {
       const m = document.getElementById('eventDetailModal');
@@ -1235,35 +855,18 @@
       openInviteModal(d ? d.selectValue : null);
     }
 
-    // 6. DOSSIER STORE & PASSBOOK FLOW (LOCALSTORAGE)
-    const DOSSIER_STORE_KEY = 'se_dossiers_v1';
-    const DEFAULT_DOSSIERS = [
-      { code: 'SE-2026-9842X', name: 'ARYAN SHARMA', email: 'aryan@doon.in', phone: '+91 98765 43210', city: 'Dehradun', edition: 'Sin City Nocturne', status: 'APPROVED' },
-      { code: 'SE-2026-WAIT7', name: 'KABIR MEHTA', email: 'waitlist@doon.in', phone: '+91 99999 11111', city: 'Dehradun', edition: 'The White Lotus Gala', status: 'QUEUED' }
-    ];
-    function loadDossiers() {
-      try {
-        const raw = localStorage.getItem(DOSSIER_STORE_KEY);
-        if (!raw) { localStorage.setItem(DOSSIER_STORE_KEY, JSON.stringify(DEFAULT_DOSSIERS)); return [...DEFAULT_DOSSIERS]; }
-        const p = JSON.parse(raw);
-        return Array.isArray(p) ? p : [...DEFAULT_DOSSIERS];
-      } catch (e) { return [...DEFAULT_DOSSIERS]; }
-    }
-    function saveDossiers(list) { try { localStorage.setItem(DOSSIER_STORE_KEY, JSON.stringify(list)); } catch (e) {} }
-
-    let lastSubmittedCode = '', activePassRecord = DEFAULT_DOSSIERS[0], activeQueuedCode = '';
-
+    // Procedural QR Code (Matte Black & Red)
     function drawProceduralQR(canvas, text) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d'), size = 25, cell = canvas.width / size;
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       const finder = (sx, sy) => {
-        ctx.fillStyle = '#050507'; ctx.fillRect(sx * cell, sy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect((sx + 1) * cell, (sy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = '#050507'; ctx.fillRect((sx + 2) * cell, (sy + 2) * cell, 3 * cell, 3 * cell);
+        ctx.fillStyle = '#ff1a1a'; ctx.fillRect(sx * cell, sy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#000000'; ctx.fillRect((sx + 1) * cell, (sy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#ff1a1a'; ctx.fillRect((sx + 2) * cell, (sy + 2) * cell, 3 * cell, 3 * cell);
       };
       finder(0, 0); finder(size - 7, 0); finder(0, size - 7);
-      ctx.fillStyle = '#050507';
+      ctx.fillStyle = '#ff1a1a';
       let seed = 42;
       for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 1000000;
       for (let r = 0; r < size; r++) {
@@ -1275,14 +878,16 @@
       }
     }
 
+    // Request Guest Pass Modal (Backed by /api/passes)
     function openInviteModal(preselect) {
       if (preselect) {
         const sel = document.getElementById('guestEdition');
         if (sel) sel.value = preselect;
       }
+      const errBox = document.getElementById('invite-error-msg');
+      if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
       const m = document.getElementById('inviteModal');
       m.classList.remove('hidden'); m.classList.add('flex');
-      playTactileSfx('click');
     }
     function closeInviteModal() {
       const m = document.getElementById('inviteModal');
@@ -1290,128 +895,206 @@
       document.getElementById('inviteRequestForm').classList.remove('hidden');
       document.getElementById('passSuccessView').classList.add('hidden');
     }
-    function handleInviteSubmit(e) {
+    async function handleInviteSubmit(e) {
       e.preventDefault();
-      const name = document.getElementById('guestName').value.trim();
-      const email = document.getElementById('guestEmail').value.trim().toLowerCase();
-      const phone = document.getElementById('guestPhone').value.trim();
-      const city = document.getElementById('guestCity').value;
-      const edition = document.getElementById('guestEdition').value;
-      const code = 'SE-2026-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-      const record = { code, name: name.toUpperCase(), email, phone, city, edition, status: 'QUEUED' };
-      const list = loadDossiers(); list.unshift(record); saveDossiers(list);
-      lastSubmittedCode = code;
-      document.getElementById('issuedDossierCode').textContent = code;
-      document.getElementById('issuedName').textContent = record.name;
-      document.getElementById('issuedEdition').textContent = `${edition} · ${city}`;
-      document.getElementById('inviteRequestForm').classList.add('hidden');
-      document.getElementById('passSuccessView').classList.remove('hidden');
-      playTactileSfx('thud');
-    }
-    function jumpToSubmittedDossier() {
-      closeInviteModal();
-      const input = document.getElementById('statusQueryInput');
-      if (input && lastSubmittedCode) { input.value = lastSubmittedCode; lookupAndRenderDossier(lastSubmittedCode); }
-      document.getElementById('status')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    function fillStatusDemo(val) {
-      const input = document.getElementById('statusQueryInput');
-      if (input) input.value = val;
-      lookupAndRenderDossier(val);
-    }
-    function lookupAndRenderDossier(raw) {
-      const q = raw.trim().toLowerCase();
-      const res = document.getElementById('statusResultBox');
-      const que = document.getElementById('statusQueuedBox');
-      const nf = document.getElementById('statusNotFoundBox');
-      res.classList.add('hidden'); que.classList.add('hidden'); nf.classList.add('hidden');
-      const match = loadDossiers().find((d) =>
-        d.email.toLowerCase() === q || d.phone.replace(/\s+/g, '') === q.replace(/\s+/g, '') || d.code.toLowerCase() === q
-      );
-      if (!match) { nf.classList.remove('hidden'); return; }
-      if (match.status === 'APPROVED') {
-        activePassRecord = match;
-        document.getElementById('resDossierCode').textContent = `DOSSIER // ${match.code}`;
-        document.getElementById('resGuestName').textContent = match.name;
-        document.getElementById('resEditionGate').textContent = `${match.edition} · ${match.city} Gate 01`;
-        drawProceduralQR(document.getElementById('statusQrCanvas'), `${match.code}-${match.name}`);
-        res.classList.remove('hidden'); playTactileSfx('thud');
-      } else {
-        activeQueuedCode = match.code;
-        document.getElementById('queuedDossierCode').textContent = `DOSSIER // ${match.code}`;
-        document.getElementById('queuedGuestName').textContent = match.name;
-        document.getElementById('queuedEditionName').textContent = match.edition;
-        que.classList.remove('hidden'); playTactileSfx('click');
+      const errBox = document.getElementById('invite-error-msg');
+      const btn = document.getElementById('inviteSubmitBtn');
+      if (errBox) errBox.classList.add('hidden');
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+      try {
+        const payload = {
+          name: document.getElementById('guestName').value.trim(),
+          instagram: document.getElementById('guestInsta').value.trim(),
+          email: document.getElementById('guestEmail').value.trim(),
+          phone: document.getElementById('guestPhone').value.trim(),
+          city: document.getElementById('guestCity').value,
+          edition: document.getElementById('guestEdition').value
+        };
+        const created = await window.SEAuth.submitPassRequest(payload);
+        document.getElementById('issuedDossierCode').textContent = created.dossier_code;
+        document.getElementById('issuedName').textContent = created.name;
+        document.getElementById('issuedEdition').textContent = `${created.edition} · ${created.city}`;
+        document.getElementById('inviteRequestForm').classList.add('hidden');
+        document.getElementById('passSuccessView').classList.remove('hidden');
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message; errBox.classList.remove('hidden'); }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit Request →'; }
       }
     }
-    function handleStatusLookup(e) { e.preventDefault(); lookupAndRenderDossier(document.getElementById('statusQueryInput').value); }
-    function simulateApproveCurrentQueued() {
-      if (!activeQueuedCode) return;
-      const list = loadDossiers();
-      const i = list.findIndex((d) => d.code === activeQueuedCode);
-      if (i !== -1) { list[i].status = 'APPROVED'; saveDossiers(list); lookupAndRenderDossier(activeQueuedCode); }
-    }
-    function downloadPassPng() {
-      const rec = activePassRecord || DEFAULT_DOSSIERS[0];
+
+    // Passbook Renderer (Real User Requests from Supabase)
+    window.renderPassbookRequests = function (requests) {
+      const container = document.getElementById('passbook-list');
+      if (!container) return;
+      if (!requests || !requests.length) {
+        container.innerHTML = `
+          <div class="p-8 bg-surface border border-crimson text-center space-y-4">
+            <p class="font-mono text-xs uppercase font-bold">No guest pass requests found for your account.</p>
+            <button onclick="openInviteModal()" class="se-btn px-5 py-2.5 font-mono text-xs uppercase font-bold">Request Guest Pass ↗</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = requests.map((req, idx) => {
+        const st = req.status || 'received';
+        const stepLabel = st === 'approved' ? 'PASS ISSUED' : st === 'vetting' ? 'COMMITTEE VETTING' : st === 'rejected' ? 'NOT APPROVED' : 'RECEIVED';
+        const barWidth = st === 'approved' ? '100%' : st === 'vetting' ? '66%' : st === 'rejected' ? '100%' : '33%';
+        const qrBlock = st === 'approved' ? `
+          <div class="relative flex flex-col sm:flex-row items-center gap-4 bg-void p-4 border border-crimson mt-4">
+            <div class="relative flex-shrink-0 border border-crimson">
+              <canvas id="qr-pass-${idx}" width="92" height="92" class="w-24 h-24 block"></canvas>
+              <div class="laser-scanner"></div>
+            </div>
+            <div class="font-mono text-xs space-y-1.5 text-center sm:text-left">
+              <p class="font-bold uppercase">OFFICIAL QR GATE PASS</p>
+              <p>Gate lock 21:00 IST sharp. Zero phone flash.</p>
+              <button type="button" onclick="downloadPassPng(${idx})" class="se-btn mt-2 px-3.5 py-2 font-mono text-[10px] uppercase font-bold">
+                Download Pass PNG ↗
+              </button>
+            </div>
+          </div>` : `
+          <div class="mt-4 space-y-2">
+            <div class="flex justify-between font-mono text-[9px] uppercase">
+              <span>01 Received</span>
+              <span>02 Committee Vetting</span>
+              <span>03 Pass Issued</span>
+            </div>
+            <div class="h-1.5 w-full border border-crimson bg-void">
+              <div class="h-full bg-crimson" style="width:${barWidth};"></div>
+            </div>
+            <p class="font-body text-xs pt-1">
+              ${st === 'rejected' ? 'This request was not approved for the current batch.' : 'Your request is in review. Your QR pass unlocks here once approved by the committee.'}
+            </p>
+          </div>`;
+
+        return `
+          <article class="p-6 bg-surface border border-crimson space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-crimson pb-3 font-mono text-xs font-bold">
+              <span>${req.dossier_code}</span>
+              <span class="px-2.5 py-1 border border-crimson uppercase text-[10px]">${stepLabel}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono text-xs">
+              <div><span class="block text-[9px] uppercase">Guest</span><span class="font-bold">${req.name}</span></div>
+              <div><span class="block text-[9px] uppercase">Edition</span><span class="font-bold">${req.edition}</span></div>
+              <div><span class="block text-[9px] uppercase">City</span><span class="font-bold">${req.city}</span></div>
+            </div>
+            ${qrBlock}
+          </article>`;
+      }).join('');
+
+      requests.forEach((req, idx) => {
+        if (req.status === 'approved') {
+          drawProceduralQR(document.getElementById(`qr-pass-${idx}`), `${req.dossier_code}-${req.name}`);
+        }
+      });
+    };
+
+    window.downloadPassPng = function (idx) {
+      const list = window.SEAuth ? window.SEAuth.getRequests() : [];
+      const rec = list[idx];
+      if (!rec) return;
       const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1920;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, 1080, 1920);
-      ctx.strokeStyle = '#FF1E3C'; ctx.lineWidth = 10; ctx.strokeRect(70, 140, 940, 1620);
-      ctx.fillStyle = '#FF1E3C'; ctx.font = 'bold 34px "JetBrains Mono", monospace'; ctx.fillText('/// SOCIAL EUPHORIA DEHRADUN', 140, 260);
-      ctx.fillStyle = '#F5F5F7'; ctx.font = '900 112px "Anton", sans-serif'; ctx.fillText('VIP DOSSIER', 140, 400);
-      ctx.fillStyle = '#FFD166'; ctx.font = 'bold 28px "JetBrains Mono", monospace'; ctx.fillText('STATUS: APPROVED // GATE 01 LOCK 21:00', 140, 480);
-      ctx.fillStyle = '#F5F5F7'; ctx.font = 'bold 34px "Space Grotesk", sans-serif';
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.strokeStyle = '#ff1a1a'; ctx.lineWidth = 8; ctx.strokeRect(70, 140, 940, 1620);
+      ctx.fillStyle = '#ff1a1a'; ctx.font = 'bold 34px "JetBrains Mono", monospace'; ctx.fillText('SOCIAL EUPHORIA · DEHRADUN', 140, 260);
+      ctx.font = '900 108px "Anton", sans-serif'; ctx.fillText('GUEST PASS', 140, 400);
+      ctx.font = 'bold 28px "JetBrains Mono", monospace'; ctx.fillText('STATUS: APPROVED · GATE LOCK 21:00 IST', 140, 480);
+      ctx.font = 'bold 34px "Space Grotesk", sans-serif';
       ctx.fillText('GUEST: ' + rec.name.toUpperCase(), 140, 660);
       ctx.fillText('EDITION: ' + rec.edition.toUpperCase(), 140, 740);
-      ctx.fillText('CITY: ' + rec.city.toUpperCase() + ' HIMALAYAN ESTATE', 140, 820);
-      ctx.fillText('SOUND: 138 BPM ACOUSTIC MATRIX', 140, 900);
-      ctx.fillStyle = '#FF1E3C'; ctx.fillRect(140, 1000, 800, 460);
-      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 46px "Anton", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('GATE PASS // ' + rec.code, 540, 1075);
-      ctx.font = 'bold 24px "JetBrains Mono", monospace';
-      ctx.fillText('STRICT CURFEW · NO PHONES ON DANCEFLOOR', 540, 1130);
-      const qr = document.createElement('canvas'); qr.width = 200; qr.height = 200;
-      drawProceduralQR(qr, `${rec.code}-${rec.name}`);
-      ctx.drawImage(qr, 440, 1170, 200, 200);
-      ctx.fillStyle = '#FFD166'; ctx.font = 'bold 28px "JetBrains Mono", monospace';
-      ctx.fillText('@SOCIALEUPHORIAA // DEHRADUN', 540, 1580);
-      const a = document.createElement('a'); a.download = `Social_Euphoria_Pass_${rec.code}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+      ctx.fillText('CITY: ' + rec.city.toUpperCase(), 140, 820);
+      ctx.strokeRect(140, 960, 800, 460);
+      ctx.font = '900 46px "Anton", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(rec.dossier_code, 540, 1040);
+      const qr = document.createElement('canvas'); qr.width = 220; qr.height = 220;
+      drawProceduralQR(qr, `${rec.dossier_code}-${rec.name}`);
+      ctx.drawImage(qr, 430, 1110, 220, 220);
+      ctx.font = 'bold 28px "JetBrains Mono", monospace';
+      ctx.fillText('@SOCIALEUPHORIAA', 540, 1580);
+      const a = document.createElement('a'); a.download = `Social_Euphoria_Pass_${rec.dossier_code}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+    };
+
+    // Admin Panel (Admin Email Only)
+    function openAdminModal() {
+      const m = document.getElementById('adminModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      loadAdminRequests();
+    }
+    function closeAdminModal() {
+      const m = document.getElementById('adminModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function loadAdminRequests() {
+      const listEl = document.getElementById('admin-requests-list');
+      if (!listEl || !window.SEAuth) return;
+      listEl.innerHTML = '<p>Loading all requests...</p>';
+      try {
+        const rows = await window.SEAuth.fetchAdminPasses();
+        if (!rows.length) {
+          listEl.innerHTML = '<p>No guest pass requests submitted yet.</p>';
+          return;
+        }
+        listEl.innerHTML = rows.map((r) => `
+          <div class="p-4 bg-void border border-crimson flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="font-bold">${r.dossier_code} · ${r.name} (${r.instagram})</p>
+              <p>${r.email} · ${r.phone}</p>
+              <p>${r.edition} · ${r.city} · STATUS: <span class="uppercase font-bold">${r.status}</span></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setAdminStatus('${r.id}', 'vetting')" class="se-btn px-3 py-1.5 text-[10px] uppercase font-bold">Vet</button>
+              <button onclick="setAdminStatus('${r.id}', 'approved')" class="se-btn px-3 py-1.5 text-[10px] uppercase font-bold">Approve + Mail</button>
+              <button onclick="setAdminStatus('${r.id}', 'rejected')" class="se-btn px-3 py-1.5 text-[10px] uppercase font-bold">Reject</button>
+            </div>
+          </div>`).join('');
+      } catch (err) {
+        listEl.innerHTML = `<p>${err.message}</p>`;
+      }
+    }
+    async function setAdminStatus(id, status) {
+      try {
+        await window.SEAuth.updateAdminPassStatus(id, status);
+        await loadAdminRequests();
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
-    // 7. 35MM VAULT FILMSTRIP SCRUB, ROLL FILTER & LIGHTBOX
+    // 35mm Vault Roll Filter, Filmstrip Scrub & Lightbox
     let currentLightboxIdx = 0;
-    function triggerShutterFlash() {
-      const f = document.getElementById('se-shutter-flash');
-      if (!f) return;
-      f.classList.remove('shutter-flash-active'); void f.offsetWidth; f.classList.add('shutter-flash-active');
-      playTactileSfx('shutter');
-    }
     function getVaultFrames() { return Array.from(document.querySelectorAll('.vault-frame')); }
     function openLightboxByIndex(idx) {
       const frames = getVaultFrames(); if (!frames.length) return;
       currentLightboxIdx = (idx + frames.length) % frames.length;
       const frame = frames[currentLightboxIdx], img = frame.querySelector('img');
       if (!img) return;
-      triggerShutterFlash();
       document.getElementById('lightboxImg').src = img.src;
       document.getElementById('lightboxCaption').textContent = frame.getAttribute('data-caption') || `FRAME #${currentLightboxIdx + 1}`;
       const m = document.getElementById('lightboxModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function stepLightbox(delta) { openLightboxByIndex(currentLightboxIdx + delta); }
     function closeLightbox() { const m = document.getElementById('lightboxModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    window.filterVaultRolls = function(roll, btnEl) {
-      playTactileSfx('click');
-      document.querySelectorAll('.vault-filter-btn').forEach((b) => {
-        b.className = 'vault-filter-btn px-3.5 py-1.5 rounded-full border border-white/20 bg-carbon text-silver hover:border-crimson hover:text-white transition-colors cursor-pointer';
-      });
-      if (btnEl) btnEl.className = 'vault-filter-btn px-3.5 py-1.5 rounded-full border border-crimson bg-crimson text-white transition-colors cursor-pointer';
+    window.filterVaultRolls = function (roll, btnEl) {
+      document.querySelectorAll('.vault-filter-btn').forEach((b) => b.classList.remove('is-active'));
+      if (btnEl) btnEl.classList.add('is-active');
       getVaultFrames().forEach((f) => { f.style.display = (roll === 'all' || f.getAttribute('data-roll') === roll) ? '' : 'none'; });
-      ScrollTrigger.refresh();
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
     };
+    function initVaultFilmstrip() {
+      if (window.innerWidth < 768 || prefersReducedMotion) return;
+      const track = document.getElementById('vault-film-track');
+      if (!track) return;
+      const dist = Math.max(0, track.scrollWidth - track.parentElement.clientWidth + 48);
+      if (dist > 20) {
+        gsap.to(track, { x: -dist, ease: 'none', scrollTrigger: { trigger: '#vault', start: 'top 25%', end: 'bottom 20%', scrub: 1 } });
+      }
+    }
     document.addEventListener('keydown', (e) => {
       const lb = document.getElementById('lightboxModal');
       const lbOpen = lb && !lb.classList.contains('hidden');
-      if (e.key === 'Escape') { closeLightbox(); closeEventDetail(); closeInviteModal(); }
+      if (e.key === 'Escape') { closeLightbox(); closeEventDetail(); closeInviteModal(); closeAdminModal(); }
       else if (lbOpen && e.key === 'ArrowRight') stepLightbox(1);
       else if (lbOpen && e.key === 'ArrowLeft') stepLightbox(-1);
     });
@@ -1421,202 +1104,49 @@
       lb.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
       lb.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 45) stepLightbox(d < 0 ? 1 : -1); }, { passive: true });
     })();
-    if (window.innerWidth >= 768 && !prefersReducedMotion) {
-      const track = document.getElementById('vault-film-track');
-      if (track) {
-        const dist = Math.max(0, track.scrollWidth - track.parentElement.clientWidth + 48);
-        if (dist > 20) gsap.to(track, { x: -dist, ease: 'none', scrollTrigger: { trigger: '#vault', start: 'top 25%', end: 'bottom 20%', scrub: 1 } });
-      }
-    }
 
-    // 8. WEB AUDIO 138 BPM SYNTH + FFT VISUALIZER + STROBE PULSE
-    let audioCtx = null, isAudioActive = false, beatTimer = null;
-    function playTactileSfx(type) {
-      if (!isAudioActive || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        if (type === 'click') {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'triangle'; o.frequency.setValueAtTime(920, now); o.frequency.exponentialRampToValueAtTime(180, now + 0.035);
-          g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.04);
-        } else if (type === 'thud') {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(110, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.22);
-          g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.25);
-        } else if (type === 'shutter') {
-          const sz = audioCtx.sampleRate * 0.05, buf = audioCtx.createBuffer(1, sz, audioCtx.sampleRate), d = buf.getChannelData(0);
-          for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sz * 0.3));
-          const n = audioCtx.createBufferSource(), g = audioCtx.createGain(); n.buffer = buf;
-          g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-          n.connect(g); g.connect(audioCtx.destination); n.start(now);
-        }
-      } catch (e) {}
-    }
-    function triggerKickStep() {
-      if (!isAudioActive || !audioCtx) return;
-      const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(118, now); o.frequency.exponentialRampToValueAtTime(44, now + 0.14);
-      g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.19);
-      bassPulseEnergy = Math.max(bassPulseEnergy, 0.5);
-    }
-    function toggleSoundDeckAudio() {
-      const btn = document.getElementById('deck-audio-btn'), lbl = document.getElementById('deck-audio-label'), dot = document.getElementById('deck-audio-dot');
-      if (!isAudioActive) {
-        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        isAudioActive = true;
-        if (lbl) lbl.textContent = '138 BPM ON';
-        if (btn) { btn.classList.remove('bg-white/10'); btn.classList.add('bg-crimson'); }
-        if (dot) dot.classList.add('animate-ping');
-        triggerKickStep(); beatTimer = setInterval(triggerKickStep, 434.78);
-      } else {
-        isAudioActive = false; if (beatTimer) clearInterval(beatTimer);
-        if (lbl) lbl.textContent = 'SOUND OFF';
-        if (btn) { btn.classList.add('bg-white/10'); btn.classList.remove('bg-crimson'); }
-        if (dot) dot.classList.remove('animate-ping');
-      }
-    }
-    function triggerBassDropPulse() {
-      bassPulseEnergy = 1.0;
-      const m = document.querySelector('main');
-      if (m && !prefersReducedMotion) { m.classList.remove('strobe-active'); void m.offsetWidth; m.classList.add('strobe-active'); }
-      if (isAudioActive) playTactileSfx('thud');
-    }
-    (function initFft() {
-      const c = document.getElementById('deck-fft-canvas'); if (!c) return;
-      const ctx = c.getContext('2d'), bars = 18, hts = new Array(bars).fill(4);
-      let ph = 0;
-      function loop() {
-        if (!document.hidden) {
-          ctx.clearRect(0, 0, c.width, c.height);
-          ph += isAudioActive ? 0.24 : 0.12;
-          const env = Math.pow(Math.abs(Math.sin(ph)), 3) * (isAudioActive ? 1 : 0.55) + bassPulseEnergy * 0.7;
-          bassPulseEnergy *= 0.93;
-          for (let i = 0; i < bars; i++) {
-            const th = 3 + Math.abs(Math.sin(ph * 0.7 + i * 0.55)) * 14 * (0.45 + env * 0.8);
-            hts[i] += (Math.min(th, 18) - hts[i]) * 0.3;
-            ctx.fillStyle = i < 5 ? '#FF1E3C' : (i % 3 === 0 ? '#FFD166' : '#F5F5F7');
-            ctx.fillRect(2 + i * 4, c.height - 2 - hts[i], 2.5, hts[i]);
-          }
-        }
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
-
-    // 9. THREE.JS WEBGL HERO EMBER & LASER PARTICLE FIELD
-    (function initThreeHero() {
-      if (typeof THREE === 'undefined' || prefersReducedMotion) return;
-      const canvas = document.getElementById('se-webgl-hero'), hero = document.getElementById('hero-track');
-      if (!canvas || !hero) return;
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = 5;
-      const count = 170, pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
-      const c1 = new THREE.Color('#FF1E3C'), c2 = new THREE.Color('#FFD166'), c3 = new THREE.Color('#F5F5F7');
-      for (let i = 0; i < count; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 13; pos[i * 3 + 1] = (Math.random() - 0.5) * 9; pos[i * 3 + 2] = (Math.random() - 0.5) * 4;
-        const p = i % 3 === 0 ? c1 : (i % 3 === 1 ? c2 : c3);
-        col[i * 3] = p.r; col[i * 3 + 1] = p.g; col[i * 3 + 2] = p.b;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.72 }));
-      scene.add(pts);
-      let inView = true;
-      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.01 }).observe(hero);
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }, { passive: true });
-      function render() {
-        if (inView && !document.hidden) {
-          pts.rotation.y += 0.0014 + Math.abs(seScrollVelocity) * 0.0009;
-          pts.rotation.x += (targetMouseY * 0.2 - pts.rotation.x) * 0.04;
-          pts.position.x += (targetMouseX * 0.5 - pts.position.x) * 0.05;
-          const s = 1 + bassPulseEnergy * 0.24; pts.scale.set(s, s, 1);
-          renderer.render(scene, camera);
-        }
-        requestAnimationFrame(render);
-      }
-      requestAnimationFrame(render);
-    })();
-
-    // 10. DUAL-RING KINETIC CURSOR, HOLO FOIL & TEXT SCRAMBLE
-    (function initCursorAndHover() {
-      const dot = document.getElementById('se-cursor-dot'), ring = document.getElementById('se-cursor-ring'), pill = document.getElementById('se-hover-pill');
-      let cx = -100, cy = -100, rx = -100, ry = -100, px = -100, py = -100;
-      const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    // Dual-Ring Red Cursor (Desktop Fine Pointer)
+    (function initCursor() {
+      const dot = document.getElementById('se-cursor-dot'), ring = document.getElementById('se-cursor-ring');
+      if (!dot || !ring || window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+      let cx = -100, cy = -100, rx = -100, ry = -100;
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
-        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
         cx = e.clientX; cy = e.clientY;
-        if (dot && !isTouch) dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-        document.querySelectorAll('.holo-foil').forEach((f) => {
-          const r = f.getBoundingClientRect();
-          if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
-            f.style.setProperty('--holo-x', `${((cx - r.left) / r.width) * 100}%`);
-            f.style.setProperty('--holo-y', `${((cy - r.top) / r.height) * 100}%`);
-            f.style.setProperty('--holo-op', '0.58');
-          }
-        });
+        dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
       }, { passive: true });
       function loop() {
-        rx += (cx - rx) * 0.16; ry += (cy - ry) * 0.16;
-        px += (cx + 14 - px) * 0.25; py += (cy + 14 - py) * 0.25;
-        if (ring && !isTouch) ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${(1 + bassPulseEnergy * 0.25).toFixed(2)})`;
-        if (pill) pill.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+        rx += (cx - rx) * 0.18; ry += (cy - ry) * 0.18;
+        ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
-      if (!isTouch && ring) {
-        document.querySelectorAll('.vault-frame').forEach((el) => { el.addEventListener('pointerenter', () => ring.classList.add('is-vault')); el.addEventListener('pointerleave', () => ring.classList.remove('is-vault')); });
-        document.querySelectorAll('a, button, .se-edition-card').forEach((el) => { el.addEventListener('pointerenter', () => ring.classList.add('is-active')); el.addEventListener('pointerleave', () => ring.classList.remove('is-active')); });
-      }
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
-      document.querySelectorAll('.nav-item, .magnetic-btn').forEach((el) => {
-        const sp = el.querySelector('span'); if (!sp) return;
-        const orig = sp.textContent.trim();
-        el.addEventListener('pointerenter', () => {
-          playTactileSfx('click');
-          if (prefersReducedMotion) return;
-          let f = 0;
-          const iv = setInterval(() => {
-            f++;
-            sp.textContent = orig.split('').map((ch, idx) => ch === ' ' ? ' ' : (f / 8 > idx / orig.length ? ch : chars[Math.floor(Math.random() * chars.length)])).join('');
-            if (f >= 8) { clearInterval(iv); sp.textContent = orig; }
-          }, 24);
-        });
+      document.querySelectorAll('a, button, .se-edition-card, .vault-frame').forEach((el) => {
+        el.addEventListener('pointerenter', () => ring.classList.add('is-active'));
+        el.addEventListener('pointerleave', () => ring.classList.remove('is-active'));
       });
     })();
 
-    // 11. MATTER.JS 2D RIGID-BODY SANDBOX ("BACKSTAGE PASS DROP")
-    let spawnMorePhysicsPasses = function() {};
-    (function initMatter() {
+    // Matter.js Backstage Pass Drop (Matte Black & Red Only)
+    let spawnMorePhysicsPasses = function () {};
+    function initMatterPlayground() {
       if (typeof Matter === 'undefined') return;
       const stage = document.getElementById('matter-stage'), canvas = document.getElementById('matter-canvas');
       if (!stage || !canvas) return;
       const { Engine, Bodies, Composite, Mouse, MouseConstraint } = Matter;
       const engine = Engine.create({ gravity: { x: 0, y: 1.05 } });
-      let width = stage.clientWidth, height = stage.clientHeight;
+      let width = stage.clientWidth || 800, height = stage.clientHeight || 380;
       canvas.width = width; canvas.height = height;
       const ctx = canvas.getContext('2d');
       const specs = [
-        { label: 'VIP WRISTBAND', bg: '#FF1E3C', fg: '#FFFFFF', w: 158, h: 42, kind: 'pill' },
-        { label: '21:00 LOCK', bg: '#FFD166', fg: '#050507', w: 132, h: 44, kind: 'tag' },
-        { label: '138 BPM', bg: '#0D0D12', fg: '#FF1E3C', r: 36, kind: 'vinyl' },
-        { label: 'DEHRADUN // DOON', bg: '#F5F5F7', fg: '#050507', w: 174, h: 46, kind: 'plate' },
-        { label: 'ABHAY RAWAT', bg: '#1A0A0D', fg: '#FFD166', w: 148, h: 42, kind: 'tag' },
-        { label: 'SE-2026 PASS', bg: '#00F0FF', fg: '#050507', w: 146, h: 42, kind: 'pill' },
-        { label: '35MM VAULT', bg: '#16161D', fg: '#F5F5F7', w: 134, h: 42, kind: 'plate' },
-        { label: 'SIN CITY', bg: '#FF1E3C', fg: '#FFD166', r: 32, kind: 'vinyl' }
+        { label: 'VIP WRISTBAND', w: 158, h: 42, kind: 'pill' },
+        { label: '21:00 LOCK', w: 132, h: 44, kind: 'tag' },
+        { label: 'DEHRADUN', r: 36, kind: 'disc' },
+        { label: 'THE WHITE LOTUS', w: 170, h: 44, kind: 'plate' },
+        { label: 'TOMATINA', w: 136, h: 42, kind: 'tag' },
+        { label: 'SIN CITY', w: 136, h: 42, kind: 'pill' },
+        { label: 'AFTER DARK', w: 146, h: 42, kind: 'plate' },
+        { label: 'SPEED DRIFT', r: 34, kind: 'disc' }
       ];
       let walls = [], isZeroG = false;
       const dynamicBodies = [];
@@ -1636,31 +1166,30 @@
         for (let i = 0; i < n; i++) {
           const s = specs[Math.floor(Math.random() * specs.length)];
           const x = 80 + Math.random() * Math.max(width - 160, 120), y = -50 - i * 45;
-          const b = s.kind === 'vinyl'
-            ? Bodies.circle(x, y, s.r, { restitution: 0.7, friction: 0.3 })
-            : Bodies.rectangle(x, y, s.w, s.h, { chamfer: { radius: s.kind === 'pill' ? 18 : 6 }, restitution: 0.58, friction: 0.35, angle: (Math.random() - 0.5) * 0.5 });
+          const b = s.kind === 'disc'
+            ? Bodies.circle(x, y, s.r, { restitution: 0.68, friction: 0.3 })
+            : Bodies.rectangle(x, y, s.w, s.h, { chamfer: { radius: s.kind === 'pill' ? 18 : 4 }, restitution: 0.56, friction: 0.35, angle: (Math.random() - 0.5) * 0.5 });
           b.seSpec = s; dynamicBodies.push(b); Composite.add(engine.world, b);
         }
         while (dynamicBodies.length > 24) Composite.remove(engine.world, dynamicBodies.shift());
       }
-      spawnMorePhysicsPasses = () => { playTactileSfx('thud'); dropBatch(5); };
+      spawnMorePhysicsPasses = () => dropBatch(5);
       window.toggleZeroGravity = () => {
         isZeroG = !isZeroG; engine.gravity.y = isZeroG ? 0 : 1.05; createWalls();
         const lbl = document.getElementById('zero-g-label'), btn = document.getElementById('zero-g-btn');
         if (lbl) lbl.textContent = isZeroG ? 'ZERO-G: ON' : 'ZERO-G: OFF';
-        if (btn) { btn.classList.toggle('bg-gold', isZeroG); btn.classList.toggle('text-void', isZeroG); }
+        if (btn) btn.classList.toggle('is-active', isZeroG);
         if (isZeroG) {
           dynamicBodies.forEach((b) => {
             if (b.position.y < 30) Matter.Body.setPosition(b, { x: b.position.x, y: 40 + Math.random() * (height - 100) });
             Matter.Body.setVelocity(b, { x: (Math.random() - 0.5) * 8, y: -2 - Math.random() * 4 });
           });
         }
-        playTactileSfx('thud');
       };
       window.resetPhysicsPlayground = () => {
         while (dynamicBodies.length) Composite.remove(engine.world, dynamicBodies.pop());
         if (isZeroG) window.toggleZeroGravity();
-        dropBatch(10); playTactileSfx('click');
+        dropBatch(10);
       };
       const mouse = Mouse.create(canvas);
       Composite.add(engine.world, MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2, render: { visible: false } } }));
@@ -1671,23 +1200,25 @@
         visible = e.isIntersecting;
         if (visible && !dropped) { dropped = true; dropBatch(10); }
       }, { threshold: 0.15 }).observe(stage);
-      window.addEventListener('resize', () => { width = stage.clientWidth; height = stage.clientHeight; canvas.width = width; canvas.height = height; createWalls(); }, { passive: true });
+      window.addEventListener('resize', () => {
+        width = stage.clientWidth || 800; height = stage.clientHeight || 380;
+        canvas.width = width; canvas.height = height; createWalls();
+      }, { passive: true });
       function step() {
         if (visible && !document.hidden) {
           Engine.update(engine, 1000 / 60);
           ctx.clearRect(0, 0, width, height);
           dynamicBodies.forEach((b) => {
             const s = b.seSpec; ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
-            if (s.kind === 'vinyl') {
-              ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.fillStyle = s.bg; ctx.fill();
-              ctx.lineWidth = 2; ctx.strokeStyle = '#FF1E3C'; ctx.stroke();
-              ctx.beginPath(); ctx.arc(0, 0, s.r * 0.42, 0, Math.PI * 2); ctx.fillStyle = s.fg; ctx.fill();
-              ctx.fillStyle = s.bg; ctx.font = 'bold 9px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.label, 0, 0);
+            if (s.kind === 'disc') {
+              ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.fillStyle = '#0a0a0a'; ctx.fill();
+              ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff1a1a'; ctx.stroke();
+              ctx.fillStyle = '#ff1a1a'; ctx.font = 'bold 9px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.label, 0, 0);
             } else {
-              const r = s.kind === 'pill' ? s.h / 2 : 6;
-              ctx.beginPath(); ctx.roundRect(-s.w / 2, -s.h / 2, s.w, s.h, r); ctx.fillStyle = s.bg; ctx.fill();
-              ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.stroke();
-              ctx.fillStyle = s.fg; ctx.font = 'bold 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.label, 0, 1);
+              const r = s.kind === 'pill' ? s.h / 2 : 2;
+              ctx.beginPath(); ctx.roundRect(-s.w / 2, -s.h / 2, s.w, s.h, r); ctx.fillStyle = '#0a0a0a'; ctx.fill();
+              ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff1a1a'; ctx.stroke();
+              ctx.fillStyle = '#ff1a1a'; ctx.font = 'bold 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.label, 0, 1);
             }
             ctx.restore();
           });
@@ -1695,7 +1226,7 @@
         requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
-    })();
+    }
   </script>
 </body>
 </html>

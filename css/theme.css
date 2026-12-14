@@ -1,0 +1,161 @@
+:root {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --red: #ff1a1a;
+}
+
+* {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+html, body {
+  background-color: var(--bg);
+  color: var(--red);
+  font-family: 'Space Grotesk', sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Force all inputs, selects, and placeholders into matte black & red */
+input, select, textarea {
+  background-color: var(--bg) !important;
+  color: var(--red) !important;
+  border: 1px solid var(--red) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--red) !important;
+  opacity: 0.55;
+}
+option {
+  background-color: var(--bg);
+  color: var(--red);
+}
+
+/* Unified Button Rule: red outline + red text on black; hover = red fill + black text */
+.se-btn {
+  background-color: var(--bg);
+  color: var(--red);
+  border: 1px solid var(--red);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+.se-btn:hover, .se-btn.is-active {
+  background-color: var(--red);
+  color: var(--bg);
+}
+.se-btn:hover svg, .se-btn.is-active svg {
+  color: var(--bg);
+  stroke: var(--bg);
+}
+
+/* Custom Dual-Ring Kinetic Cursor (Desktop Fine Pointer, Red Only, No Glow) */
+@media (hover: hover) and (pointer: fine) {
+  .se-cursor-dot, .se-cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 1050;
+    border-radius: 9999px;
+    transform: translate3d(-100px, -100px, 0);
+  }
+  .se-cursor-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    margin: -3px 0 0 -3px;
+  }
+  .se-cursor-ring {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--red);
+    margin: -18px 0 0 -18px;
+    transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease;
+  }
+  .se-cursor-ring.is-active {
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .se-cursor-dot, .se-cursor-ring {
+    display: none !important;
+  }
+}
+
+/* 3D Edition Poster Cards (Flat Matte Black + Red Border) */
+.se-edition-card {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  background-color: var(--surface);
+  border: 1px solid var(--red);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* 35mm Filmstrip Sprocket Border (Matte Black & Red) */
+.film-sprockets {
+  background-color: var(--red);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 14px,
+    #000000 14px,
+    #000000 26px
+  );
+  height: 10px;
+}
+
+/* Flat Red QR Scanner Line */
+@keyframes scanLine {
+  0% { top: 0%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.laser-scanner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--red);
+  animation: scanLine 2.1s ease-in-out infinite;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laser-scanner {
+    animation: none !important;
+  }
+}
