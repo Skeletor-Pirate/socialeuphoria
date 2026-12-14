@@ -2,6 +2,17 @@
   --bg: #000000;
   --surface: #0a0a0a;
   --red: #ff1a1a;
+  --white: #ffffff;
+}
+
+/* Non-heading body & small text in crisp white on matte black */
+p:not(.font-display),
+.se-body-copy,
+#eventDetailModal .space-y-3 span,
+#passbook-list p,
+#passbook-list .se-pass-meta,
+footer span:not(.font-display) {
+  color: var(--white) !important;
 }
 
 * {
