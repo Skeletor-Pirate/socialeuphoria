@@ -4,7 +4,7 @@ The web portal for **Social Euphoria** (Dehradun, Uttarakhand, India) has been c
 
 ---
 
-## 1. Visual Identity & Color System (HopShop Palette)
+## 1. Visual Identity & Color System 
 
 | Token | Hex | Role |
 | :--- | :--- | :--- |
