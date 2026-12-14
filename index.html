@@ -155,10 +155,10 @@
 
         <nav class="hidden lg:flex items-center gap-6 font-mono text-[11px] uppercase tracking-widest font-bold text-crimson">
           <a href="#hero-track" class="nav-item"><span>01 Home</span></a>
-          <a href="#about" class="nav-item"><span>02 About Us</span></a>
-          <a href="#whats-on" class="nav-item"><span>03 What's On</span></a>
+          <a href="#whats-on" class="nav-item"><span>02 What's On</span></a>
+          <a href="#status" class="nav-item"><span>03 Contact Us</span></a>
           <a href="#vault" class="nav-item"><span>04 Gallery</span></a>
-          <a href="#status" class="nav-item"><span>05 Contact Us</span></a>
+          <a href="#about" class="nav-item"><span>05 About Us</span></a>
         </nav>
 
         <div class="flex items-center gap-2.5">
@@ -180,10 +180,10 @@
 
       <div id="mobile-nav" class="hidden lg:hidden border-t border-crimson bg-void px-6 py-5 flex flex-col gap-3.5 font-mono text-xs uppercase tracking-widest font-bold text-crimson">
         <a href="#hero-track" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">01 Home</a>
-        <a href="#about" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">02 About Us</a>
-        <a href="#whats-on" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">03 What's On</a>
+        <a href="#whats-on" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">02 What's On</a>
+        <a href="#status" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">03 Contact Us</a>
         <a href="#vault" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">04 Gallery</a>
-        <a href="#status" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">05 Contact Us</a>
+        <a href="#about" onclick="toggleMobileNav()" class="py-2 border-b border-crimson">05 About Us</a>
         <button onclick="toggleMobileNav(); openAdminModal();" class="se-admin-only hidden se-btn w-full py-3 text-center">Admin Panel</button>
         <button onclick="toggleMobileNav(); openInviteModal();" class="se-btn w-full py-3 text-center">Book Your Passes ↗</button>
         <button onclick="toggleMobileNav(); handleAuthLogout();" class="se-btn w-full py-3 text-center">Logout</button>
@@ -192,15 +192,27 @@
 
     <main class="relative bg-void">
 
-      <!-- 2. HERO SECTION (MATTE BLACK, NO VIDEO, NO SCROLLER, ONLY BOOK YOUR PASSES) -->
-      <section id="hero-track" class="relative bg-void" style="height: 185vh;">
-        <div id="hero-sticky" class="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 pt-16 bg-void" style="perspective: 1200px;">
-          <div class="relative z-10 text-center flex flex-col items-center" style="transform-style: preserve-3d;">
-            <h1 class="font-display text-[clamp(4.2rem,15vw,13rem)] leading-[0.86] tracking-[-0.02em] uppercase select-none text-crimson">
-              <span id="hero-word-social" class="block will-change-transform">SOCIAL</span>
-              <span id="hero-word-euphoria" class="block will-change-transform">EUPHORIA</span>
+      <!-- 2. HERO SECTION — 420vh PINNED TEXT-SQUEEZE + PHOTO FLOW UP (MATTE BLACK & RED) -->
+      <section id="hero-track" class="relative bg-void" style="height: 420vh;">
+        <div id="hero-sticky" class="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 pt-16 bg-void select-none">
+
+          <!-- Animated Red Blueprint Vector Grid (Draws during mid-scroll) -->
+          <svg id="hero-svg-grid" class="absolute inset-0 h-full w-full pointer-events-none opacity-0 z-10" fill="none" stroke="#ff1a1a" stroke-width="1" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
+            <path class="blueprint-line" d="M50 0 V100" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+            <path class="blueprint-line" d="M12 0 V100" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+            <path class="blueprint-line" d="M88 0 V100" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+            <path class="blueprint-line" d="M0 50 H100" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+            <path class="blueprint-line" d="M0 36 H100" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+            <path class="blueprint-line" d="M0 64 H100" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+            <path class="blueprint-line" d="M12 36 H88 V64 H12 Z" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></path>
+          </svg>
+
+          <!-- Monumental Title (Squeezes into vertical slit & rebuilds on scroll) -->
+          <div id="hero-title-wrap" class="relative z-20 text-center flex flex-col items-center">
+            <h1 id="hero-main-title" class="font-display text-[clamp(4.2rem,15vw,13rem)] leading-[0.86] tracking-[-0.02em] uppercase select-none text-crimson origin-center will-change-transform">
+              SOCIAL<br>EUPHORIA
             </h1>
-            <p id="hero-tagline" class="font-body text-sm sm:text-lg text-crimson max-w-xl mt-6 font-medium">
+            <p id="hero-tagline" class="font-body text-sm sm:text-lg max-w-xl mt-6 font-medium">
               Curating hell to have fun. Secret mountain villas, industrial bunkers, and zero phone flashes on the dancefloor.
             </p>
             <div id="hero-cta-row" class="mt-8 flex items-center justify-center">
@@ -209,33 +221,115 @@
               </button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- 3. ABOUT SOCIAL EUPHORIA -->
-      <section id="about" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-t border-crimson bg-void">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div class="lg:col-span-5">
-            <div class="relative aspect-[3/4] overflow-hidden border border-crimson bg-surface">
-              <img src="assets/images/abhay_rawat_card.jpg" alt="Social Euphoria Dehradun Collective" class="w-full h-full object-cover">
+          <!-- Central Spec Box (Expands horizontally while title is squeezed) -->
+          <div id="hero-secret-box" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[15] w-[min(86vw,520px)] bg-surface border border-crimson p-6 opacity-0 pointer-events-none" style="clip-path: inset(0% 49% 0% 49%);">
+            <div class="flex items-baseline justify-between gap-6 py-2.5 border-b border-crimson font-mono text-xs uppercase font-bold">
+              <span class="text-crimson">SOCIAL EUPHORIA</span>
+              <span class="se-spec-val">INVITE AND ACCESS</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-6 py-2.5 border-b border-crimson font-mono text-xs uppercase font-bold">
+              <span class="text-crimson">ROOMS</span>
+              <span class="se-spec-val">CURATED MOUNTAIN ESTATES</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-6 py-2.5 border-b border-crimson font-mono text-xs uppercase font-bold">
+              <span class="text-crimson">CROWDS</span>
+              <span class="se-spec-val">CHOSEN BY INVITATION</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-6 py-2.5 border-b border-crimson font-mono text-xs uppercase font-bold">
+              <span class="text-crimson">FORMAT</span>
+              <span class="se-spec-val">PRIVATE · GATE LOCK 21:00</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-6 py-2.5 font-mono text-xs uppercase font-bold">
+              <span class="text-crimson">DOOR</span>
+              <span class="se-spec-val">ENCRYPTED QR PASS</span>
             </div>
           </div>
-          <div class="lg:col-span-7 space-y-6">
-            <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-[0.95] text-crimson">
-              ABOUT SOCIAL EUPHORIA
-            </h2>
-            <p class="font-body text-base sm:text-lg text-crimson leading-relaxed">
-              Social Euphoria is a Dehradun-based event and nightlife collective creating experiences beyond the ordinary. From exclusive rooftop parties and immersive music experiences to themed celebrations and curated social gatherings, we bring people together through events that make every occasion memorable.
-            </p>
-            <p class="font-body text-sm sm:text-base text-crimson leading-relaxed">
-              Rooted in the culture of Dehradun, we are here to create a space for music, creativity, community and nightlife. Whether you’re looking for the best parties in Dehradun, exciting weekend plans or unique social experiences, Social Euphoria brings the city’s evolving event scene to life.
-            </p>
-            <div class="p-5 bg-surface border border-crimson">
-              <p class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-crimson">
-                We don’t just organise events. We create moments worth showing up for.
-              </p>
+
+          <!-- Dynamic Floating Photo Cluster & Wireframe Shapes (Flow Up on Scroll) -->
+          <div id="hero-photos-cluster" class="absolute inset-0 pointer-events-none overflow-hidden">
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[8]" data-x="-30" data-y0="95" data-y1="-85" data-in="0.48" data-out="0.82" data-rot="-6" data-spin="14" style="width: min(34vw, 240px); transform: translate(-50%, -50%) translate3d(-30vw, 95vh, 0px) rotate(-6deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/sunset_real_1.jpg" alt="Sunset Soirée" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">SUNSET SOIRÉE</p>
+              </div>
             </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[25]" data-x="26" data-y0="100" data-y1="-90" data-in="0.50" data-out="0.86" data-rot="5" data-spin="-12" style="width: min(30vw, 220px); transform: translate(-50%, -50%) translate3d(26vw, 100vh, 0px) rotate(5deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/afterdark_real_2.jpg" alt="Sin City" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">SIN CITY</p>
+              </div>
+            </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[8]" data-x="-4" data-y0="105" data-y1="-95" data-in="0.54" data-out="0.85" data-rot="2" data-spin="8" style="width: min(26vw, 200px); transform: translate(-50%, -50%) translate3d(-4vw, 105vh, 0px) rotate(2deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/h2oli_real_2.jpg" alt="Tomatina" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">TOMATINA</p>
+              </div>
+            </div>
+
+            <div class="hero-fly-shape absolute left-1/2 top-1/2 pointer-events-none z-[8]" data-x="20" data-y0="90" data-y1="-80" data-in="0.50" data-out="0.90" data-rot="0" data-spin="90" style="width: min(20vw, 160px); transform: translate(-50%, -50%) translate3d(20vw, 90vh, 0px);" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="none" stroke="#ff1a1a" stroke-width="1.5" class="w-full h-auto opacity-75">
+                <circle cx="50" cy="50" r="45" />
+                <ellipse cx="50" cy="50" rx="45" ry="18" />
+                <ellipse cx="50" cy="50" rx="18" ry="45" />
+                <line x1="5" y1="50" x2="95" y2="50" />
+                <line x1="50" y1="5" x2="50" y2="95" />
+              </svg>
+            </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[8]" data-x="36" data-y0="100" data-y1="-90" data-in="0.58" data-out="0.92" data-rot="-4" data-spin="10" style="width: min(24vw, 190px); transform: translate(-50%, -50%) translate3d(36vw, 100vh, 0px) rotate(-4deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/founder.jpg" alt="Social Euphoria Dehradun" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">DEHRADUN COLLECTIVE</p>
+              </div>
+            </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[25]" data-x="-38" data-y0="100" data-y1="-92" data-in="0.62" data-out="0.95" data-rot="4" data-spin="-9" style="width: min(28vw, 210px); transform: translate(-50%, -50%) translate3d(-38vw, 100vh, 0px) rotate(4deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/white_lotus.jpg" alt="The White Lotus" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">THE WHITE LOTUS</p>
+              </div>
+            </div>
+
+            <div class="hero-fly-shape absolute left-1/2 top-1/2 pointer-events-none z-[25]" data-x="-26" data-y0="95" data-y1="-85" data-in="0.60" data-out="0.94" data-rot="0" data-spin="-60" style="width: min(16vw, 120px); transform: translate(-50%, -50%) translate3d(-26vw, 95vh, 0px);" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="none" stroke="#ff1a1a" stroke-width="2" class="w-full h-auto">
+                <polygon points="50,0 62,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 38,35" />
+              </svg>
+            </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[25]" data-x="10" data-y0="108" data-y1="-100" data-in="0.66" data-out="0.97" data-rot="-3" data-spin="7" style="width: min(32vw, 230px); transform: translate(-50%, -50%) translate3d(10vw, 108vh, 0px) rotate(-3deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/gallery_1.jpg" alt="Speed Drift" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">SPEED DRIFT</p>
+              </div>
+            </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[8]" data-x="-18" data-y0="105" data-y1="-95" data-in="0.70" data-out="0.98" data-rot="6" data-spin="-10" style="width: min(22vw, 170px); transform: translate(-50%, -50%) translate3d(-18vw, 105vh, 0px) rotate(6deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/cameraroll_3.jpg" alt="35mm Flash" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">35MM VAULT</p>
+              </div>
+            </div>
+
+            <div class="hero-fly-shape absolute left-1/2 top-1/2 pointer-events-none z-[25]" data-x="4" data-y0="100" data-y1="-90" data-in="0.68" data-out="0.98" data-rot="0" data-spin="20" style="width: min(22vw, 170px); transform: translate(-50%, -50%) translate3d(4vw, 100vh, 0px);" aria-hidden="true">
+              <svg viewBox="0 0 160 80" fill="none" stroke="#ff1a1a" stroke-width="3" stroke-linecap="round" class="w-full h-auto">
+                <path d="M10,40 Q30,10 50,40 T90,40 T130,40 T150,40" />
+                <path d="M10,50 Q40,75 70,50 T130,50" stroke="#ffffff" stroke-width="1.5" />
+              </svg>
+            </div>
+
+            <div class="hero-fly-photo absolute left-1/2 top-1/2 pointer-events-auto z-[8]" data-x="30" data-y0="105" data-y1="-95" data-in="0.74" data-out="0.99" data-rot="-5" data-spin="12" style="width: min(24vw, 180px); transform: translate(-50%, -50%) translate3d(30vw, 105vh, 0px) rotate(-5deg);">
+              <div class="bg-surface p-2 border border-crimson">
+                <img src="assets/images/after_dark.jpg" alt="After Dark" class="w-full aspect-[4/5] object-cover">
+                <p class="mt-1.5 font-mono text-[9px] uppercase tracking-wider font-bold text-center">AFTER DARK</p>
+              </div>
+            </div>
+
           </div>
+
         </div>
       </section>
 
@@ -510,6 +604,33 @@
         </div>
       </section>
 
+      <!-- 9. ABOUT SOCIAL EUPHORIA (SHIFTED TO BOTTOM) -->
+      <section id="about" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 max-w-7xl mx-auto border-t border-crimson bg-void">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative aspect-[3/4] overflow-hidden border border-crimson bg-surface">
+              <img src="assets/images/abhay_rawat_card.jpg" alt="Social Euphoria Dehradun Collective" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="lg:col-span-7 space-y-6">
+            <h2 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-[0.95] text-crimson">
+              ABOUT SOCIAL EUPHORIA
+            </h2>
+            <p class="font-body text-base sm:text-lg leading-relaxed">
+              Social Euphoria is a Dehradun-based event and nightlife collective creating experiences beyond the ordinary. From exclusive rooftop parties and immersive music experiences to themed celebrations and curated social gatherings, we bring people together through events that make every occasion memorable.
+            </p>
+            <p class="font-body text-sm sm:text-base leading-relaxed">
+              Rooted in the culture of Dehradun, we are here to create a space for music, creativity, community and nightlife. Whether you’re looking for the best parties in Dehradun, exciting weekend plans or unique social experiences, Social Euphoria brings the city’s evolving event scene to life.
+            </p>
+            <div class="p-5 bg-surface border border-crimson">
+              <p class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-crimson">
+                We don’t just organise events. We create moments worth showing up for.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- FOOTER -->
@@ -717,9 +838,9 @@
       } catch (e) {}
 
       if (!prefersReducedMotion) {
-        gsap.from('#hero-word-social', { x: -45, opacity: 0, duration: 0.7, ease: 'power3.out' });
-        gsap.from('#hero-word-euphoria', { x: 45, opacity: 0, duration: 0.7, ease: 'power3.out' });
+        gsap.from('#hero-main-title', { scale: 0.94, opacity: 0.7, duration: 0.65, ease: 'power2.out' });
 
+        // Master 420vh Pinned Hero Timeline (Text Squeeze + Blueprint Grid + Spec Box + Photo Flow Up)
         const heroTl = gsap.timeline({
           scrollTrigger: {
             trigger: '#hero-track',
@@ -730,9 +851,126 @@
             anticipatePin: 1
           }
         });
-        heroTl.to('#hero-word-social', { x: '-16vw', rotateY: 14, opacity: 0.18, duration: 0.7, ease: 'power2.inOut' }, 0.12);
-        heroTl.to('#hero-word-euphoria', { x: '16vw', rotateY: -14, opacity: 0.18, duration: 0.7, ease: 'power2.inOut' }, 0.12);
-        heroTl.to('#hero-tagline, #hero-cta-row', { opacity: 0, y: -20, duration: 0.4 }, 0.18);
+
+        // Phase 1: Fade out tagline & CTA
+        heroTl.to('#hero-tagline, #hero-cta-row', { opacity: 0, y: -24, duration: 0.06, ease: 'power1.out' }, 0.01);
+
+        // Phase 2: Collapse / Squeeze title into a sharp vertical slit
+        heroTl.to('#hero-main-title', {
+          scaleX: 0.05,
+          scaleY: 1.35,
+          duration: 0.12,
+          ease: 'power2.inOut'
+        }, 0.04);
+
+        // Phase 3: Center Spec Box expands horizontally
+        heroTl.to('#hero-secret-box', {
+          opacity: 1,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.26,
+          ease: 'power2.out'
+        }, 0.20);
+
+        // Phase 4: Red Blueprint Grid draws in & fades out before rebuild
+        heroTl.to('#hero-svg-grid', { opacity: 1, duration: 0.08 }, 0.28);
+        heroTl.to('.blueprint-line', {
+          strokeDashoffset: 0,
+          stagger: 0.02,
+          duration: 0.14,
+          ease: 'none'
+        }, 0.28);
+        heroTl.to('#hero-svg-grid', { opacity: 0, duration: 0.06 }, 0.44);
+
+        // Phase 5: Rebuild title back to monumental scale & fade out spec box cleanly
+        heroTl.to('#hero-secret-box', { opacity: 0, duration: 0.08, ease: 'power1.out' }, 0.44);
+        heroTl.to('#hero-main-title', {
+          scaleX: 1.0,
+          scaleY: 1.0,
+          duration: 0.16,
+          ease: 'power2.inOut'
+        }, 0.44);
+
+        // Phase 6: Floating Photos & Wireframe Shapes Flow Upward
+        const flyPhotos = document.querySelectorAll('.hero-fly-photo');
+        flyPhotos.forEach((photo) => {
+          const inPhase = parseFloat(photo.getAttribute('data-in')) || 0.5;
+          const outPhase = parseFloat(photo.getAttribute('data-out')) || 0.9;
+          const x = parseFloat(photo.getAttribute('data-x')) || 0;
+          const y0 = parseFloat(photo.getAttribute('data-y0')) || 100;
+          const y1 = parseFloat(photo.getAttribute('data-y1')) || -90;
+          const rot = parseFloat(photo.getAttribute('data-rot')) || 0;
+          const spin = parseFloat(photo.getAttribute('data-spin')) || 0;
+
+          heroTl.fromTo(
+            photo,
+            { transform: `translate(-50%, -50%) translate3d(${x}vw, ${y0}vh, 0px) rotate(${rot}deg)` },
+            { transform: `translate(-50%, -50%) translate3d(${x}vw, ${y1}vh, 0px) rotate(${rot + spin}deg)`, duration: outPhase - inPhase, ease: 'none' },
+            inPhase
+          );
+        });
+
+        const flyShapes = document.querySelectorAll('.hero-fly-shape');
+        flyShapes.forEach((shape) => {
+          const inPhase = parseFloat(shape.getAttribute('data-in')) || 0.5;
+          const outPhase = parseFloat(shape.getAttribute('data-out')) || 0.9;
+          const x = parseFloat(shape.getAttribute('data-x')) || 0;
+          const y0 = parseFloat(shape.getAttribute('data-y0')) || 100;
+          const y1 = parseFloat(shape.getAttribute('data-y1')) || -90;
+          const rot = parseFloat(shape.getAttribute('data-rot')) || 0;
+          const spin = parseFloat(shape.getAttribute('data-spin')) || 0;
+
+          heroTl.fromTo(
+            shape,
+            { transform: `translate(-50%, -50%) translate3d(${x}vw, ${y0}vh, 0px) rotate(${rot}deg)` },
+            { transform: `translate(-50%, -50%) translate3d(${x}vw, ${y1}vh, 0px) rotate(${rot + spin}deg)`, duration: outPhase - inPhase, ease: 'none' },
+            inPhase
+          );
+        });
+
+        // Phase 7: Exit title & spec box cleanly into What's On
+        heroTl.to('#hero-main-title', { scale: 0.9, opacity: 0, duration: 0.12, ease: 'power2.in' }, 0.80);
+        heroTl.to('#hero-secret-box', { scale: 0.92, opacity: 0, duration: 0.12, ease: 'power2.in' }, 0.80);
+
+        // Spring Inertia Mouse Physics on Flowing Hero Photos (Desktop Fine Pointer)
+        if (!window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+          const springConfig = [
+            { fx: 0.0095, fy: 0.006, ease: 0.016 },
+            { fx: 0.005, fy: 0.0085, ease: 0.021 },
+            { fx: 0.0075, fy: 0.004, ease: 0.013 },
+            { fx: 0.003, fy: 0.01, ease: 0.019 },
+            { fx: 0.01, fy: 0.0045, ease: 0.023 },
+            { fx: 0.0045, fy: 0.0065, ease: 0.012 },
+            { fx: 0.0085, fy: 0.0035, ease: 0.018 },
+            { fx: 0.0035, fy: 0.0095, ease: 0.015 }
+          ];
+          let targetMX = 0, targetMY = 0;
+          const tilePhysics = Array.from(flyPhotos).map((el, i) => ({
+            el: el.querySelector('div') || el,
+            ...springConfig[i % springConfig.length],
+            x: 0,
+            y: 0
+          }));
+          window.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'touch') {
+              targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+              targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
+            }
+          }, { passive: true });
+          function tickHeroSpring() {
+            if (!document.hidden) {
+              const w = window.innerWidth, h = window.innerHeight;
+              tilePhysics.forEach((item) => {
+                item.x += (targetMX * item.fx * w - item.x) * item.ease;
+                item.y += (targetMY * item.fy * h - item.y) * item.ease;
+                item.el.style.transform = `translate3d(${item.x.toFixed(2)}px, ${item.y.toFixed(2)}px, 0px)`;
+              });
+            }
+            requestAnimationFrame(tickHeroSpring);
+          }
+          requestAnimationFrame(tickHeroSpring);
+        }
+
+        ScrollTrigger.refresh();
       }
     }
 

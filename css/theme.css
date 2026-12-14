@@ -9,10 +9,18 @@
 p:not(.font-display),
 .se-body-copy,
 #eventDetailModal .space-y-3 span,
+#hero-secret-box .se-spec-val,
 #passbook-list p,
 #passbook-list .se-pass-meta,
 footer span:not(.font-display) {
   color: var(--white) !important;
+}
+
+.hero-fly-photo {
+  will-change: transform, opacity;
+}
+.hero-fly-photo:hover {
+  z-index: 40 !important;
 }
 
 * {
