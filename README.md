@@ -1,6 +1,6 @@
 # Social Euphoria // HopShop Design System Replication
 
-The web portal for **Social Euphoria** (Dehradun, Uttarakhand, India) has been completely redesigned to replicate the exact architecture, aesthetic, and interaction model of **[hopshop.app](https://hopshop.app)**, re-skinned with the authentic story, imagery, sound curves, and curation of **Social Euphoria** founded by **Abhay Rawat**.
+The web portal for **Social Euphoria** (Dehradun, Uttarakhand, India) has been completely redesigned to replicate the exact architecture, aesthetic, and interaction model, re-skinned with the authentic story, imagery, sound curves, and curation of **Social Euphoria** founded by **Abhay Rawat**.
 
 ---
 
@@ -29,7 +29,7 @@ The web portal for **Social Euphoria** (Dehradun, Uttarakhand, India) has been c
 - Nav items (`HOME`, `WHAT'S ON`, `HOW IT WORKS`, `THE FORMULA`, `CHECK STATUS`, `35MM VAULT`) with animated color underline bars (`#A3281C`, `#F4D95B`, `#5E9C95`, `#5F7FA0`).
 - Pill action button: `REQUEST INVITE ↗`.
 
-### II. Hero Section (`hopshop.app` Hero)
+### II. Hero Section 
 - Dotted matrix background canvas (`radial-gradient` with 24px pitch) and yellow SVG gridline vector.
 - Curated header box: `SOCIAL EUPHORIA · INVITE AND ACCESS` · `CURATED MOUNTAIN ROOMS` · `STRICT GATE LOCK 21:00`.
 - Monumental cutout display typography: **SOCIAL EUPHORIA** in `Anton` / `Syne`.
@@ -47,9 +47,9 @@ The web portal for **Social Euphoria** (Dehradun, Uttarakhand, India) has been c
   4. **The White Lotus Gala** (Private Cliffside Resort / All-White Masquerade NYE)
   5. **Project X Himalayan Lock-In** (Undisclosed Mountain Retreat / 8-Hour Session)
   6. **The Doon Protocol** (Curated by Abhay Rawat / Architect’s Note)
-- Click any card to launch the **HopShop Event Detail Overlay** (`hopshop.app/e/...`) with 3D tilted poster, date, time, venue, and `Request Invite for Dehradun ↗`.
+- Click any card to launch the **Event Detail Overlay**with 3D tilted poster, date, time, venue, and `Request Invite for Dehradun ↗`.
 
-### IV. How It Works (`hopshop.app/how-it-works`)
+### IV. How It Works (`Hhow-it-works`)
 - Header: `FROM REQUEST TO THE EVENT` with ghost `PROCESS` watermark.
 - Wavy SVG connecting thread.
 - 5 color-coded vintage ticket blocks:
