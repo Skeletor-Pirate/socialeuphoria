@@ -464,6 +464,114 @@
         </div>
       </section>
 
+      <!-- 4B. FROM REQUEST TO THE EVENT (5-STEP PROCESS FLOW) -->
+      <section id="how-it-works" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 border-t border-crimson bg-void overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10">
+
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="font-display text-5xl sm:text-6xl md:text-7xl uppercase tracking-tight text-crimson leading-none">
+              FROM REQUEST TO THE EVENT
+            </h2>
+            <p class="font-body text-sm sm:text-base mt-4">
+              No paper tickets, no open box offices. A streamlined 5-step gate system protecting the crowd, privacy, and acoustic integrity.
+            </p>
+          </div>
+
+          <!-- 5-Step Process Blocks with Animated Red Wave Connector -->
+          <div class="relative grid grid-cols-1 md:grid-cols-5 gap-5 lg:gap-6 mt-8">
+
+            <!-- Connecting Wave Line for Desktop -->
+            <div class="hidden md:block absolute top-[52px] left-[10%] right-[10%] h-[30px] pointer-events-none z-0" aria-hidden="true">
+              <svg class="w-full h-full" viewBox="0 0 1000 40" fill="none">
+                <path class="step-wave-line" d="M0 20 C 150 0, 250 40, 400 20 C 550 0, 650 40, 800 20 C 900 0, 950 30, 1000 20" stroke="#ff1a1a" stroke-width="2" />
+              </svg>
+            </div>
+
+            <!-- Step 01: Register -->
+            <div class="step-card relative z-10 bg-surface border border-crimson p-6 flex flex-col justify-between min-h-[250px] transition-transform duration-300 hover:-translate-y-2">
+              <div>
+                <span class="font-display text-5xl leading-none block mb-2 text-crimson">01</span>
+                <h3 class="font-mono text-xs uppercase tracking-widest font-bold text-crimson mb-3">
+                  REGISTER
+                </h3>
+                <p class="font-body text-xs leading-relaxed">
+                  Every night is invite only. Tell us your social handle, city, and who you’re bringing.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-crimson font-mono text-[9px] uppercase tracking-wider text-crimson font-bold">
+                [ 1-MIN FORM ]
+              </div>
+            </div>
+
+            <!-- Step 02: Vetted / Waitlist -->
+            <div class="step-card relative z-10 bg-surface border border-crimson p-6 flex flex-col justify-between min-h-[250px] transition-transform duration-300 hover:-translate-y-2">
+              <div>
+                <span class="font-display text-5xl leading-none block mb-2 text-crimson">02</span>
+                <h3 class="font-mono text-xs uppercase tracking-widest font-bold text-crimson mb-3">
+                  VETTED / WAITLIST
+                </h3>
+                <p class="font-body text-xs leading-relaxed">
+                  Requests are reviewed in batches. Approved guests get a pass; everyone else moves up the waitlist as spots open.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-crimson font-mono text-[9px] uppercase tracking-wider text-crimson font-bold">
+                [ BATCH APPROVALS ]
+              </div>
+            </div>
+
+            <!-- Step 03: Pass Issued -->
+            <div class="step-card relative z-10 bg-surface border border-crimson p-6 flex flex-col justify-between min-h-[250px] transition-transform duration-300 hover:-translate-y-2">
+              <div>
+                <span class="font-display text-5xl leading-none block mb-2 text-crimson">03</span>
+                <h3 class="font-mono text-xs uppercase tracking-widest font-bold text-crimson mb-3">
+                  PASS ISSUED
+                </h3>
+                <p class="font-body text-xs leading-relaxed">
+                  An encrypted QR pass lands in your inbox and Passbook. That is the whole ticket. No app, no printout.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-crimson font-mono text-[9px] uppercase tracking-wider text-crimson font-bold">
+                [ ZERO DIGITAL RESIDUE ]
+              </div>
+            </div>
+
+            <!-- Step 04: Scanned at Gate -->
+            <div class="step-card relative z-10 bg-surface border border-crimson p-6 flex flex-col justify-between min-h-[250px] transition-transform duration-300 hover:-translate-y-2">
+              <div>
+                <span class="font-display text-5xl leading-none block mb-2 text-crimson">04</span>
+                <h3 class="font-mono text-xs uppercase tracking-widest font-bold text-crimson mb-3">
+                  SCANNED AT GATE
+                </h3>
+                <p class="font-body text-xs leading-relaxed">
+                  Door staff scan the pass on arrival. 21:00 absolute gate lock. One scan and you are in.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-crimson font-mono text-[9px] uppercase tracking-wider text-crimson font-bold">
+                [ STRICT CURFEW ]
+              </div>
+            </div>
+
+            <!-- Step 05: The Night Is Kept -->
+            <div class="step-card relative z-10 bg-surface border border-crimson p-6 flex flex-col justify-between min-h-[250px] transition-transform duration-300 hover:-translate-y-2">
+              <div>
+                <span class="font-display text-5xl leading-none block mb-2 text-crimson">05</span>
+                <h3 class="font-mono text-xs uppercase tracking-widest font-bold text-crimson mb-3">
+                  THE NIGHT IS KEPT
+                </h3>
+                <p class="font-body text-xs leading-relaxed">
+                  Photos go up afterwards, so the night stays with the people who were there. Vault access for verified attendees.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-crimson font-mono text-[9px] uppercase tracking-wider text-crimson font-bold">
+                [ 35MM FLASH ARCHIVE ]
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
       <!-- 5. GATE & VALLEY PROTOCOL -->
       <section id="sanctuary" class="relative z-20 py-24 sm:py-32 px-4 sm:px-8 border-t border-crimson bg-surface">
         <div class="max-w-7xl mx-auto">
@@ -974,6 +1082,20 @@
           }
           requestAnimationFrame(tickHeroSpring);
         }
+
+        // 5-Step Process Section Stagger Reveal
+        gsap.from('.step-card', {
+          scrollTrigger: {
+            trigger: '#how-it-works',
+            start: 'top 78%',
+            end: 'top 35%',
+            scrub: 0.8
+          },
+          y: 44,
+          opacity: 0,
+          stagger: 0.12,
+          ease: 'power2.out'
+        });
 
         ScrollTrigger.refresh();
       }

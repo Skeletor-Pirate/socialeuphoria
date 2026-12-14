@@ -162,6 +162,15 @@ option {
   animation: scanLine 2.1s ease-in-out infinite;
 }
 
+/* Process Step Wave Connector */
+.step-wave-line {
+  stroke-dasharray: 8 6;
+  animation: dashMove 20s linear infinite;
+}
+@keyframes dashMove {
+  to { stroke-dashoffset: -200; }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -174,7 +183,8 @@ option {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .laser-scanner {
+  .laser-scanner,
+  .step-wave-line {
     animation: none !important;
   }
 }
