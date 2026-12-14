@@ -41,6 +41,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="stylesheet" href="css/theme.css">
@@ -195,6 +196,9 @@
       <!-- 2. HERO SECTION — 420vh PINNED TEXT-SQUEEZE + PHOTO FLOW UP (MATTE BLACK & RED) -->
       <section id="hero-track" class="relative bg-void" style="height: 420vh;">
         <div id="hero-sticky" class="sticky top-0 h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 pt-16 bg-void select-none">
+
+          <!-- Three.js Tiny Colorful Floating Squares Particle Field -->
+          <canvas id="se-webgl-hero" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-[3]"></canvas>
 
           <!-- Animated Red Blueprint Vector Grid (Draws during mid-scroll) -->
           <svg id="hero-svg-grid" class="absolute inset-0 h-full w-full pointer-events-none opacity-0 z-10" fill="none" stroke="#ff1a1a" stroke-width="1" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
@@ -825,6 +829,7 @@
       initEditionCards();
       initVaultFilmstrip();
       initMatterPlayground();
+      initThreeFloatingSquares();
     };
 
     function initLenisAndScroll() {
@@ -1471,6 +1476,78 @@
         requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
+    }
+
+    // Three.js Tiny Colorful Floating Squares Particle Field
+    function initThreeFloatingSquares() {
+      if (typeof THREE === 'undefined' || prefersReducedMotion) return;
+      const canvas = document.getElementById('se-webgl-hero');
+      const hero = document.getElementById('hero-track');
+      if (!canvas || !hero) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 5;
+
+      const count = 180;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const palette = [
+        new THREE.Color('#ff1a1a'),
+        new THREE.Color('#ffd166'),
+        new THREE.Color('#00f0ff'),
+        new THREE.Color('#ffffff'),
+        new THREE.Color('#5e9c95')
+      ];
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 13;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 9;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 4;
+        const p = palette[i % palette.length];
+        col[i * 3] = p.r;
+        col[i * 3 + 1] = p.g;
+        col[i * 3 + 2] = p.b;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+      const pts = new THREE.Points(
+        geo,
+        new THREE.PointsMaterial({ size: 0.085, vertexColors: true, transparent: true, opacity: 0.78 })
+      );
+      scene.add(pts);
+
+      let inView = true, mx = 0, my = 0;
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.01 }).observe(hero);
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'touch') {
+          mx = (e.clientX / window.innerWidth - 0.5) * 2;
+          my = (e.clientY / window.innerHeight - 0.5) * 2;
+        }
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }, { passive: true });
+
+      function animateSquares() {
+        if (inView && !document.hidden) {
+          pts.rotation.y += 0.0014;
+          pts.rotation.x += (my * 0.16 - pts.rotation.x) * 0.04;
+          pts.position.x += (mx * 0.42 - pts.position.x) * 0.05;
+          renderer.render(scene, camera);
+        }
+        requestAnimationFrame(animateSquares);
+      }
+      requestAnimationFrame(animateSquares);
     }
   </script>
 </body>
