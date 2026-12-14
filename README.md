@@ -1,4 +1,4 @@
-# Social Euphoria // HopShop Design System Replication
+# Social Euphoria 
 
 The web portal for **Social Euphoria** (Dehradun, Uttarakhand, India) has been completely redesigned to replicate the exact architecture, aesthetic, and interaction model, re-skinned with the authentic story, imagery, sound curves, and curation of **Social Euphoria** founded by **Abhay Rawat**.
 
