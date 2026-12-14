@@ -5,6 +5,34 @@
   let currentUser = null;
   let isAdminUser = false;
   let userRequests = [];
+  let isDummyMode = false;
+
+  const DUMMY_SESSION_KEY = 'se_dummy_session_v1';
+  const DUMMY_PASSES_KEY = 'se_dummy_passes_v1';
+
+  function loadDummyPasses() {
+    try {
+      const raw = sessionStorage.getItem(DUMMY_PASSES_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return [
+      {
+        id: 'dummy-1',
+        dossier_code: 'SE-2026-9842X',
+        name: 'PREVIEW GUEST',
+        instagram: '@socialeuphoriaa',
+        email: 'preview@socialeuphoria.in',
+        phone: '+91 98765 43210',
+        city: 'Dehradun',
+        edition: 'Sin City',
+        status: 'approved'
+      }
+    ];
+  }
+
+  function saveDummyPasses(list) {
+    try { sessionStorage.setItem(DUMMY_PASSES_KEY, JSON.stringify(list)); } catch (e) {}
+  }
 
   function setAuthMessage(text, isError) {
     const el = document.getElementById('auth-status-msg');
@@ -187,10 +215,27 @@
     if (data?.session) await handleSignedIn(data.session);
   };
 
+  window.handleDummyLogin = function () {
+    isDummyMode = true;
+    currentSession = { access_token: 'dummy' };
+    currentUser = { id: 'dummy-user', email: 'preview@socialeuphoria.in' };
+    isAdminUser = true;
+    userRequests = loadDummyPasses();
+    try { sessionStorage.setItem(DUMMY_SESSION_KEY, '1'); } catch (e) {}
+    setAuthMessage('');
+    updateAdminUI();
+    showAppShell();
+    if (typeof window.renderPassbookRequests === 'function') {
+      window.renderPassbookRequests(userRequests);
+    }
+  };
+
   window.handleAuthLogout = async function () {
-    if (sbClient) {
+    if (sbClient && !isDummyMode) {
       await sbClient.auth.signOut();
     }
+    isDummyMode = false;
+    try { sessionStorage.removeItem(DUMMY_SESSION_KEY); } catch (e) {}
     currentSession = null;
     currentUser = null;
     isAdminUser = false;
@@ -204,8 +249,38 @@
     getUser: () => currentUser,
     isAdmin: () => isAdminUser,
     getRequests: () => userRequests,
-    reloadPasses: loadUserPassbook,
+    reloadPasses: async () => {
+      if (isDummyMode) {
+        userRequests = loadDummyPasses();
+        if (typeof window.renderPassbookRequests === 'function') {
+          window.renderPassbookRequests(userRequests);
+        }
+        return;
+      }
+      return loadUserPassbook();
+    },
     submitPassRequest: async (payload) => {
+      if (isDummyMode) {
+        const list = loadDummyPasses();
+        const created = {
+          id: 'dummy-' + Date.now(),
+          dossier_code: 'SE-2026-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
+          name: payload.name,
+          instagram: payload.instagram,
+          email: payload.email || 'preview@socialeuphoria.in',
+          phone: payload.phone,
+          city: payload.city || 'Dehradun',
+          edition: payload.edition,
+          status: 'received'
+        };
+        list.unshift(created);
+        saveDummyPasses(list);
+        userRequests = list;
+        if (typeof window.renderPassbookRequests === 'function') {
+          window.renderPassbookRequests(userRequests);
+        }
+        return created;
+      }
       const data = await apiFetch('/api/passes', {
         method: 'POST',
         body: JSON.stringify(payload)
@@ -214,10 +289,22 @@
       return data.request;
     },
     fetchAdminPasses: async () => {
+      if (isDummyMode) return loadDummyPasses();
       const data = await apiFetch('/api/admin-passes', { method: 'GET' });
       return data.requests || [];
     },
     updateAdminPassStatus: async (id, status) => {
+      if (isDummyMode) {
+        const list = loadDummyPasses();
+        const item = list.find((r) => r.id === id);
+        if (item) item.status = status;
+        saveDummyPasses(list);
+        userRequests = list;
+        if (typeof window.renderPassbookRequests === 'function') {
+          window.renderPassbookRequests(userRequests);
+        }
+        return item;
+      }
       const data = await apiFetch('/api/admin-passes', {
         method: 'PATCH',
         body: JSON.stringify({ id, status })
@@ -228,6 +315,12 @@
   };
 
   async function bootAuth() {
+    try {
+      if (sessionStorage.getItem(DUMMY_SESSION_KEY) === '1') {
+        window.handleDummyLogin();
+        return;
+      }
+    } catch (e) {}
     try {
       const res = await fetch('/api/config');
       if (!res.ok) throw new Error('Config endpoint unavailable');
